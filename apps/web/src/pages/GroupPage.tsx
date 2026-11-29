@@ -22,7 +22,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
   const navigate = useNavigate();
   const { data: gamesData } = useApi<{ games: GameSummary[] }>(`/groups/${id}/games`);
   const games = gamesData?.games ?? [];
-  const live = games.filter((g) => g.status === 'live');
+  const live = games.filter((g) => g.status !== 'finished');
   const past = games.filter((g) => g.status === 'finished').slice(0, 10);
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -88,11 +88,13 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                     {t(`games.${g.gameType}`)} · {t(`variant.${g.variant}`)}
                   </strong>
                   <span className="muted small">
-                    {t('play.inProgress')} · {g.tableLabel} ·{' '}
-                    {t('groups.playerCount', { count: g.playerCount })}
+                    {t(g.status === 'paused' ? 'play.paused' : 'play.inProgress')} · {g.tableLabel}{' '}
+                    · {t('groups.playerCount', { count: g.playerCount })}
                   </span>
                 </span>
-                <span className="badge">{t('play.open')}</span>
+                <span className="badge">
+                  {t(g.status === 'paused' ? 'board.resume' : 'play.open')}
+                </span>
               </Link>
             ))}
             <GameTiles

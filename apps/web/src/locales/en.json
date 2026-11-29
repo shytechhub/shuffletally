@@ -91,7 +91,8 @@
     "player_count": "Pick the right number of players.",
     "invalid_rules": "Check the house rules.",
     "game_not_available": "That game isn't available yet.",
-    "invalid_variant": "Pick a game type."
+    "invalid_variant": "Pick a game type.",
+    "game_paused": "This game is paused. Resume it to add scores."
   },
   "currency": {
     "USD": "US Dollar",
@@ -171,7 +172,8 @@
     "pickGroup": "Pick a group above first, then start a game from its page.",
     "inProgress": "In progress",
     "open": "Open",
-    "history": "Past games"
+    "history": "Past games",
+    "paused": "Paused"
   },
   "settings": {
     "open": "Group settings",
@@ -207,7 +209,8 @@
     "running": "A {{game}} game is already running in this group.",
     "joinIt": "Open that game",
     "table2": "Start Table 2",
-    "start": "Start game"
+    "start": "Start game",
+    "paused": "A paused {{game}} game exists in this group — resume it, or start a new table."
   },
   "rules": {
     "drop": "First drop",
@@ -227,7 +230,9 @@
     "fullCount": "Full",
     "pointsFor": "Points for {{name}}",
     "help": "Enter each player's penalty points (0–{{max}}).",
-    "save": "Save round"
+    "save": "Save round",
+    "dropped": "Dropped",
+    "droppedCantWin": "Dropped players can't win this round"
   },
   "board": {
     "finished": "Finished",
@@ -248,18 +253,36 @@
     "rejoined_other": "rejoined {{count}}×",
     "rejoin": "Rejoin at {{score}} (+{{entry}} entry)",
     "rounds": "Rounds",
-    "addRound": "Round",
     "undo": "Undo last round",
     "end": "End game",
-    "confirmEnd": "Yes, end now",
-    "endHelp": "Ending now settles up using the points so far.",
-    "endHelpPool": "Ending now shares the pool equally between players still in.",
-    "backToGroup": "Back to group"
+    "endHelp": "The game ends now and settles up using the points so far:",
+    "endHelpPool": "The game ends now. The pool is shared equally between players still in:",
+    "backToGroup": "Back to group",
+    "addScores": "Add scores for round {{n}}",
+    "inProgress": "Round {{n}} in progress",
+    "dropsHint": "Tap a player when they drop",
+    "clearDrop": "Clear",
+    "pause": "Pause game",
+    "resume": "Resume",
+    "pausedTitle": "Game paused.",
+    "pausedHelp": "Scores are kept. Anyone in the group can resume it later."
   },
   "settle": {
     "title": "Settle up (points)",
     "nothing": "Everyone is even — nothing to settle.",
     "help": "{{n}} lines settle everyone. Tick each one when it's done.",
     "share": "Share result"
+  },
+  "confirm": {
+    "undoTitle": "Undo round {{n}}?",
+    "undoButton": "Undo round {{n}}",
+    "undoWhat": "These scores will be removed:",
+    "declared": "declared (0)",
+    "undoNote": "You can enter the round again afterwards. The undo is recorded in the game log.",
+    "endTitle": "End this game?",
+    "endButton": "End game and settle up",
+    "pauseInstead": "Pause instead (resume later)",
+    "endNote": "After ending, no more rounds can be added. Want to continue another day? Pause instead.",
+    "undoLine": "{{name}}: {{points}} points (total {{from}} → {{to}})"
   }
 }

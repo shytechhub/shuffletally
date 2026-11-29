@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Draft } from '../lib/draft';
 import { useTranslation } from 'react-i18next';
 import type { GamePlayer, RummyRules } from '@shuffletally/shared';
 
@@ -8,13 +9,18 @@ interface Props {
   players: GamePlayer[]; // players in this round (pool: still in)
   onSave: (winnerId: string, points: Record<string, number>) => void;
   onCancel: () => void;
+  /** Drops already recorded during the round — prefilled, and those players can't be the winner. */
+  draft?: Draft;
 }
 
 /** Bottom sheet: tap the winner, then Drop / Middle / Full or a number for everyone else. */
-export function RoundEntry({ rules, roundNumber, players, onSave, onCancel }: Props) {
+export function RoundEntry({ rules, roundNumber, players, onSave, onCancel, draft = {} }: Props) {
   const { t } = useTranslation();
   const [winner, setWinner] = useState<string | null>(null);
-  const [points, setPoints] = useState<Record<string, string>>({});
+  const [points, setPoints] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(draft).map(([pid, kind]) => [pid, String(rules[kind])])),
+  );
+  const dropped = new Set(Object.keys(draft));
   const others = players.filter((p) => p.id !== winner);
   const presets = [
     { key: 'drop', value: rules.drop },
@@ -58,9 +64,11 @@ export function RoundEntry({ rules, roundNumber, players, onSave, onCancel }: Pr
               type="button"
               className={`chip${winner === p.id ? ' on' : ''}`}
               aria-pressed={winner === p.id}
+              disabled={dropped.has(p.id)}
               onClick={() => setWinner(p.id)}
             >
               {winner === p.id ? '★ ' : ''}
+              {dropped.has(p.id) ? `${t('round.dropped')} · ` : ''}
               {p.displayName}
             </button>
           ))}

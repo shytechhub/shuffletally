@@ -116,6 +116,14 @@ export type GameEvent =
       payload: Record<string, never>;
       createdAt?: string;
       userId?: string | null;
+    }
+  | {
+      /** Pause / resume a game. No effect on scores. */
+      id: string;
+      type: 'pause' | 'resume';
+      payload: Record<string, never>;
+      createdAt?: string;
+      userId?: string | null;
     };
 
 export interface RoundRow {

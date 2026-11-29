@@ -21,6 +21,8 @@ import { formatAmount, signed } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
 import { RoundEntry } from '../components/RoundEntry';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { loadDraft, saveDraft, type Draft, type DropKind } from '../lib/draft';
 
 const POLL_MS = 5000;
 
@@ -33,7 +35,9 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
   const [offline, setOffline] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
   const [entering, setEntering] = useState(false);
-  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirm, setConfirm] = useState<'undo' | 'end' | null>(null);
+  const [dropFor, setDropFor] = useState<string | null>(null);
+  const [draftTick, setDraftTick] = useState(0);
   const [copied, setCopied] = useState(false);
   /** Ticks shown immediately while the server saves them. */
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
@@ -92,6 +96,33 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
   const finished = state.finished;
   const inRound = pool ? players.filter((p) => state.active.includes(p.id)) : players;
   const lastRound = state.rounds[state.rounds.length - 1];
+  const endPreview = finished
+    ? []
+    : settleUp(
+        computeRummy(rules, ids, [
+          ...detail.events,
+          ...asGameEvents(queued),
+          { id: 'preview-end', type: 'end', payload: {} },
+        ]).nets,
+      );
+  const inRoundOf = (r: typeof lastRound) =>
+    Object.keys(r.points).filter((pid) => pid !== r.winnerId);
+  // Paused if the server says so, adjusted by pause/resume taps not yet synced.
+  const paused = queued.reduce(
+    (p, q) => (q.type === 'pause' ? true : q.type === 'resume' ? false : p),
+    game.status === 'paused',
+  );
+  const roundNo = state.rounds.length + 1;
+  void draftTick; // re-read the draft after changes
+  const draft: Draft = finished ? {} : loadDraft(gameId, roundNo);
+  const setDrop = (pid: string, kind: DropKind | null) => {
+    const next = { ...draft };
+    if (kind) next[pid] = kind;
+    else delete next[pid];
+    saveDraft(gameId, roundNo, next);
+    setDraftTick((n) => n + 1);
+    setDropFor(null);
+  };
   const lines = finished
     ? detail.settlements.length || game.status === 'finished'
       ? detail.settlements.map((l) => ({ ...l, from: l.fromPlayerId, to: l.toPlayerId }))
@@ -303,47 +334,170 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
         </section>
       ) : (
         <section className="stack">
-          <button className="btn primary big" type="button" onClick={() => setEntering(true)}>
-            + {t('board.addRound')}
-          </button>
+          {paused ? (
+            <div className="notice paused" role="status">
+              <p>
+                <strong>{t('board.pausedTitle')}</strong> {t('board.pausedHelp')}
+              </p>
+              <button className="btn primary" type="button" onClick={() => add('resume', {})}>
+                ▶ {t('board.resume')}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="card in-round">
+                <div className="row">
+                  <span className="section-title">{t('board.inProgress', { n: roundNo })}</span>
+                  <span className="fine">{t('board.dropsHint')}</span>
+                </div>
+                <div className="chips wrap">
+                  {inRound.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`chip small${draft[p.id] ? ' on' : ''}`}
+                      aria-expanded={dropFor === p.id}
+                      onClick={() => setDropFor(dropFor === p.id ? null : p.id)}
+                    >
+                      {p.displayName}
+                      {draft[p.id] && ` · ${t(`round.${draft[p.id]}`)} ${rules[draft[p.id]]}`}
+                    </button>
+                  ))}
+                </div>
+                {dropFor && (
+                  <div className="presets">
+                    <span className="small muted">{names[dropFor]}:</span>
+                    <button
+                      type="button"
+                      className="chip small"
+                      onClick={() => setDrop(dropFor, 'drop')}
+                    >
+                      {t('round.drop')} {rules.drop}
+                    </button>
+                    <button
+                      type="button"
+                      className="chip small"
+                      onClick={() => setDrop(dropFor, 'middleDrop')}
+                    >
+                      {t('round.middleDrop')} {rules.middleDrop}
+                    </button>
+                    {draft[dropFor] && (
+                      <button
+                        type="button"
+                        className="chip small"
+                        onClick={() => setDrop(dropFor, null)}
+                      >
+                        {t('board.clearDrop')}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button className="btn primary big" type="button" onClick={() => setEntering(true)}>
+                {t('board.addScores', { n: roundNo })}
+              </button>
+            </>
+          )}
           <div className="row">
-            <button className="btn link" type="button" disabled={!lastRound} onClick={undoLast}>
+            <button
+              className="btn link"
+              type="button"
+              disabled={!lastRound || paused}
+              onClick={() => setConfirm('undo')}
+            >
               ↶ {t('board.undo')}
             </button>
-            {!confirmEnd ? (
-              <button className="btn link" type="button" onClick={() => setConfirmEnd(true)}>
-                {t('board.end')}
+            {!paused && (
+              <button className="btn link" type="button" onClick={() => add('pause', {})}>
+                {t('board.pause')}
               </button>
-            ) : (
-              <span className="inline-actions">
-                <button
-                  className="btn link danger"
-                  type="button"
-                  onClick={() => {
-                    setConfirmEnd(false);
-                    add('end', {});
-                  }}
-                >
-                  {t('board.confirmEnd')}
-                </button>
-                <button className="btn link" type="button" onClick={() => setConfirmEnd(false)}>
-                  {t('common.cancel')}
-                </button>
-              </span>
             )}
+            <button className="btn link danger" type="button" onClick={() => setConfirm('end')}>
+              {t('board.end')}
+            </button>
           </div>
-          {confirmEnd && <p className="fine">{t(pool ? 'board.endHelpPool' : 'board.endHelp')}</p>}
         </section>
+      )}
+
+      {confirm === 'undo' && lastRound && (
+        <ConfirmDialog
+          title={t('confirm.undoTitle', { n: lastRound.number })}
+          confirmLabel={t('confirm.undoButton', { n: lastRound.number })}
+          danger
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            setConfirm(null);
+            undoLast();
+          }}
+        >
+          <p>{t('confirm.undoWhat')}</p>
+          <ul className="confirm-list">
+            <li>
+              ★ {names[lastRound.winnerId]} — {t('confirm.declared')}
+            </li>
+            {inRoundOf(lastRound).map((pid) => (
+              <li key={pid}>
+                {t('confirm.undoLine', {
+                  name: names[pid],
+                  points: lastRound.points[pid],
+                  from: state.totals[pid],
+                  to: state.totals[pid] - (lastRound.points[pid] ?? 0),
+                })}
+              </li>
+            ))}
+          </ul>
+          <p className="fine">{t('confirm.undoNote')}</p>
+        </ConfirmDialog>
+      )}
+
+      {confirm === 'end' && (
+        <ConfirmDialog
+          title={t('confirm.endTitle')}
+          confirmLabel={t('confirm.endButton')}
+          danger
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            setConfirm(null);
+            add('end', {});
+          }}
+          extra={
+            paused
+              ? undefined
+              : {
+                  label: t('confirm.pauseInstead'),
+                  onClick: () => {
+                    setConfirm(null);
+                    add('pause', {});
+                  },
+                }
+          }
+        >
+          <p>{t(pool ? 'board.endHelpPool' : 'board.endHelp')}</p>
+          {endPreview.length ? (
+            <ul className="confirm-list">
+              {endPreview.map((l, i) => (
+                <li key={i}>
+                  {names[l.from]} → {names[l.to]} <strong>{formatAmount(l.amount, cur)}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">{t('settle.nothing')}</p>
+          )}
+          <p className="fine">{t('confirm.endNote')}</p>
+        </ConfirmDialog>
       )}
 
       {entering && (
         <RoundEntry
           rules={rules}
-          roundNumber={state.rounds.length + 1}
+          roundNumber={roundNo}
           players={inRound}
+          draft={draft}
           onCancel={() => setEntering(false)}
           onSave={(winnerId, points) => {
             setEntering(false);
+            saveDraft(gameId, roundNo, {});
             add('round', { winnerId, points });
           }}
         />

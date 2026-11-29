@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
   PLAYER_LIMITS,
   RUMMY_VARIANTS,
@@ -143,7 +143,7 @@ gamesRouter.get('/groups/:id/games', async (req, res) => {
     .select(summaryCols)
     .from(sessions)
     .where(eq(sessions.groupId, groupId))
-    .orderBy(desc(sql`${sessions.status} = 'live'`), desc(sessions.startedAt))
+    .orderBy(desc(sql`${sessions.status} <> 'finished'`), desc(sessions.startedAt))
     .limit(100);
   res.json({ games: rows as unknown as GameSummary[] });
 });
@@ -196,7 +196,7 @@ async function finalizeIfDone(sessionId: string) {
     const [done] = await tx
       .update(sessions)
       .set({ status: 'finished', endedAt: new Date(), updatedAt: new Date() })
-      .where(and(eq(sessions.id, sessionId), eq(sessions.status, 'live')))
+      .where(and(eq(sessions.id, sessionId), inArray(sessions.status, ['live', 'paused'])))
       .returning({ id: sessions.id });
     if (!done) return; // someone else finished it a moment ago
     const lines = settleUp(state.nets);
@@ -265,12 +265,39 @@ gamesRouter.post('/games/:gameId/events', async (req, res) => {
     .limit(1);
   if (dupe) return res.json({ eventId: dupe.id, duplicate: true });
   if (s.status === 'finished') return res.status(409).json({ error: 'game_finished' });
+  const type = String(req.body?.type);
+  // Paused: nothing changes the scores until someone resumes. Ending is still allowed.
+  if (s.status === 'paused' && !['resume', 'end', 'pause'].includes(type)) {
+    return res.status(409).json({ error: 'game_paused' });
+  }
+  if (type === 'pause' || type === 'resume') {
+    const target = type === 'pause' ? 'paused' : 'live';
+    if (s.status === target) return res.json({ eventId: null, duplicate: true });
+    const [row] = await db.transaction(async (tx) => {
+      await tx
+        .update(sessions)
+        .set({ status: target, updatedAt: new Date() })
+        .where(eq(sessions.id, s.id));
+      return tx
+        .insert(events)
+        .values({
+          sessionId: s.id,
+          deviceId: String(req.body?.deviceId ?? 'unknown').slice(0, 64),
+          clientId,
+          userId: req.user!.id,
+          type,
+          payload: {},
+        })
+        .onConflictDoNothing()
+        .returning({ id: events.id });
+    });
+    return res.status(201).json({ eventId: row?.id ?? null });
+  }
 
   const rules = s.rulesSnapshot as RummyRules;
   const ids = (await seatOrder(s.id)).map((p) => p.id);
   const past = await gameEvents(s.id);
   const state = computeRummy(rules, ids, past);
-  const type = String(req.body?.type);
   const payload = req.body?.payload ?? {};
 
   if (type === 'round') {

@@ -101,7 +101,7 @@ export interface GameSummary {
   variant: string | null;
   tableLabel: string;
   currency: Currency;
-  status: 'live' | 'finished';
+  status: 'live' | 'paused' | 'finished';
   startedAt: string;
   endedAt: string | null;
   playerCount: number;

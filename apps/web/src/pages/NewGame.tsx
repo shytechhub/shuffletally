@@ -29,6 +29,7 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState<string | null>(null);
+  const [runningPaused, setRunningPaused] = useState(false);
   const limits = PLAYER_LIMITS[game];
   const cur = group?.currency ?? 'USD';
 
@@ -66,8 +67,10 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
       navigate(`/games/${res.game.id}`, { replace: true });
     } catch (err) {
       const code = err instanceof ApiError ? err.code : 'network';
-      if (code === 'game_running' && err instanceof ApiError) setRunning(String(err.data.gameId));
-      else setError(code);
+      if (code === 'game_running' && err instanceof ApiError) {
+        setRunning(String(err.data.gameId));
+        setRunningPaused(err.data.status === 'paused');
+      } else setError(code);
     } finally {
       setBusy(false);
     }
@@ -198,7 +201,11 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
 
         {running && (
           <div className="notice">
-            <p>{t('newGame.running', { game: t(`games.${game}`) })}</p>
+            <p>
+              {t(runningPaused ? 'newGame.paused' : 'newGame.running', {
+                game: t(`games.${game}`),
+              })}
+            </p>
             <div className="row">
               <Link className="btn link" to={`/games/${running}`}>
                 {t('newGame.joinIt')}
