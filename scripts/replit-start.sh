@@ -51,14 +51,14 @@ pull_latest() {
   fi
   local local_sha remote_sha
   local_sha="$(git rev-parse HEAD 2>/dev/null || echo none)"
-  remote_sha="$(git rev-parse "origin/$BRANCH")"
+  remote_sha="$(git rev-parse FETCH_HEAD 2>/dev/null)" || { log "could not read fetched commit"; return 1; }
   [[ "$local_sha" == "$remote_sha" ]] && return 1
 
   if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
     log "local edits present — NOT pulling. Commit/push or discard them first."
     return 1
   fi
-  if git merge --ff-only --quiet "origin/$BRANCH"; then
+  if git merge --ff-only --quiet FETCH_HEAD; then
     log "updated ${local_sha:0:7} -> ${remote_sha:0:7}"
     return 0
   fi
