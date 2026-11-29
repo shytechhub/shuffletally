@@ -36,7 +36,12 @@ npm run dev                             # web http://localhost:5000, API :3001
 
 ## Run on Replit
 1. Add a PostgreSQL database (sets `DATABASE_URL`).
-2. Press **Run** → `scripts/replit-start.sh` pulls from GitHub, installs, migrates, starts, and restarts on new commits. `touch .restart` restarts on demand.
+2. Start the app in the background (keeps the Shell free):
+   ```bash
+   bash scripts/app.sh start     # also: stop | restart | status | logs
+   ```
+   It pulls from GitHub, installs, migrates, starts, and restarts on new commits. Only one copy can run at a time.
+   (Pressing **Run** also works — logs then show in the Console pane.)
 3. First time only: `npm run db:seed` for the demo "Friday Crew" group.
 4. **Deploy** builds the web app and serves it from the API server.
 

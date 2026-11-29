@@ -30,6 +30,13 @@ APP_PID=""
 cd "$ROOT" || exit 1
 mkdir -p "$STATE_DIR"
 
+# Only one launcher at a time (Run button, Shell and scripts/app.sh can't double-start the app).
+exec 9>"$STATE_DIR/launcher.lock"
+if ! flock -n 9; then
+  echo "[shuffletally] already running — use: bash scripts/app.sh status | restart | logs"
+  exit 0
+fi
+
 log() { printf '[shuffletally %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
 git_auth() {
