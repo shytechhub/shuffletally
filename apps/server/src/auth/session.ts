@@ -26,9 +26,24 @@ function readCookie(req: Request, name: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Over HTTPS the cookie is `SameSite=None; Secure; Partitioned` so sign-in also works when the
+ * app is shown inside a frame (e.g. the Replit preview). Partitioned keeps it private to that
+ * embedding site. Plain-HTTP local runs use the classic `SameSite=Lax`.
+ * CSRF: state-changing API calls require a JSON body (see requireJson), which other sites cannot
+ * send cross-origin without a CORS preflight that this server never approves.
+ */
 function cookieAttrs(req: Request, maxAgeSeconds: number): string {
-  const secure = config.isProd || req.secure ? '; Secure' : '';
-  return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure}`;
+  const https = config.isProd || req.secure;
+  const site = https ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
+  return `Path=/; HttpOnly; ${site}; Max-Age=${maxAgeSeconds}`;
+}
+
+/** Rejects state-changing requests that are not JSON (blocks simple cross-site form posts). */
+export function requireJson(req: Request, res: Response, next: NextFunction) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  if (!req.is('application/json')) return res.status(415).json({ error: 'json_required' });
+  next();
 }
 
 export async function createSession(req: Request, res: Response, userId: string) {
