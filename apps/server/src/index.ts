@@ -26,6 +26,13 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'not_found' });
 });
 
+// Any unexpected error → short JSON for the browser, full details only in the server log.
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) return next(err);
+  console.error(`[server] ${req.method} ${req.path} failed:`, err);
+  res.status(500).json({ error: 'server_error' });
+});
+
 // Serve the built web app (production / Replit deploy).
 const webDist = path.resolve(process.cwd(), '../web/dist');
 const webDistFromRoot = path.resolve(process.cwd(), 'apps/web/dist');

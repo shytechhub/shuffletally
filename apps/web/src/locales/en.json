@@ -63,6 +63,8 @@
     "wrong_code": "That code isn't right. Try again.",
     "code_expired": "That code has expired. Send a new one.",
     "invalid_name": "Use 1–30 characters.",
-    "not_signed_in": "Please sign in again."
+    "not_signed_in": "Please sign in again.",
+    "server_error": "Something went wrong on our side. Please try again in a moment.",
+    "not_found": "That isn't available yet."
   }
 }
