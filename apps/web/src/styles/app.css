@@ -752,3 +752,53 @@ a.group-card:hover {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.live-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--up);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.live-bar strong {
+  color: var(--up);
+  letter-spacing: 0.06em;
+  font-size: 13px;
+}
+.live-bar .clock {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.live-bar.paused {
+  border-color: var(--accent);
+}
+.live-bar.paused strong {
+  color: var(--accent);
+}
+.live-bar.paused .live-dot {
+  background: var(--accent);
+  animation: none;
+}
+.live-bar.done {
+  border-color: var(--border);
+  color: var(--muted);
+}
+.live-dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}

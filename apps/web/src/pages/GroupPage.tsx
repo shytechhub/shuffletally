@@ -11,6 +11,7 @@ import { LeaveGroup } from '../components/LeaveGroup';
 import { GameTiles } from '../components/GameTiles';
 import { useApi } from '../lib/useApi';
 import { currencySymbol } from '../lib/currency';
+import { timeOfDay } from '../lib/time';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
 
@@ -88,8 +89,9 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                     {t(`games.${g.gameType}`)} · {t(`variant.${g.variant}`)}
                   </strong>
                   <span className="muted small">
-                    {t(g.status === 'paused' ? 'play.paused' : 'play.inProgress')} · {g.tableLabel}{' '}
-                    · {t('groups.playerCount', { count: g.playerCount })}
+                    {g.status === 'paused' ? t('play.paused') : t('board.live')} ·{' '}
+                    {t('board.started', { time: timeOfDay(g.startedAt) })} · {g.tableLabel} ·{' '}
+                    {t('groups.playerCount', { count: g.playerCount })}
                   </span>
                 </span>
                 <span className="badge">

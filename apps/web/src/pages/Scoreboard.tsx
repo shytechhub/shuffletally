@@ -18,6 +18,7 @@ import {
   type PendingEvent,
 } from '../lib/outbox';
 import { formatAmount, signed } from '../lib/money';
+import { clock, duration, playedMs, timeOfDay } from '../lib/time';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
 import { RoundEntry } from '../components/RoundEntry';
@@ -38,6 +39,11 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
   const [confirm, setConfirm] = useState<'undo' | 'end' | null>(null);
   const [dropFor, setDropFor] = useState<string | null>(null);
   const [draftTick, setDraftTick] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
   const [copied, setCopied] = useState(false);
   /** Ticks shown immediately while the server saves them. */
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
@@ -113,6 +119,12 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
     game.status === 'paused',
   );
   const roundNo = state.rounds.length + 1;
+  const played = playedMs(
+    game.startedAt,
+    [...detail.events, ...asGameEvents(queued)],
+    game.endedAt,
+    now,
+  );
   void draftTick; // re-read the draft after changes
   const draft: Draft = finished ? {} : loadDraft(gameId, roundNo);
   const setDrop = (pid: string, kind: DropKind | null) => {
@@ -208,131 +220,28 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
         {rejected && <p className="error">{t(`errors.${rejected}`, t('errors.network'))}</p>}
       </header>
 
-      <section className="stack">
-        {ordered.map((p) => {
-          const total = state.totals[p.id];
-          const isOut = state.out.includes(p.id);
-          const pct = pool ? Math.min(100, (total / rules.poolLimit) * 100) : 0;
-          return (
-            <div
-              key={p.id}
-              className={`card player-card${isOut ? ' out' : ''}${state.winnerId === p.id ? ' winner' : ''}`}
-            >
-              <div className="row">
-                <span>
-                  <strong>{p.displayName}</strong>
-                  {p.id === detail.myPlayerId && (
-                    <span className="muted small"> · {t('groups.you')}</span>
-                  )}
-                  {state.winnerId === p.id && <span className="badge"> {t('board.winner')}</span>}
-                  {isOut && <span className="badge out"> {t('board.out')}</span>}
-                </span>
-                <span className="total" aria-label={t('board.totalFor', { name: p.displayName })}>
-                  {total}
-                </span>
-              </div>
-              {pool && (
-                <>
-                  <div className="bar" aria-hidden="true">
-                    <div style={{ width: `${pct}%` }} className={pct > 80 ? 'hot' : ''} />
-                  </div>
-                  <div className="row small muted">
-                    <span>
-                      {isOut
-                        ? t('board.outAt', { limit: rules.poolLimit })
-                        : t('board.toGo', {
-                            n: pointsToGo(rules, total),
-                            drops: dropsLeft(rules, total),
-                          })}
-                      {state.entries[p.id] > 1 &&
-                        ` · ${t('board.rejoined', { count: state.entries[p.id] - 1 })}`}
-                    </span>
-                    {isOut && state.rejoinScore !== null && !finished && (
-                      <button
-                        className="btn link"
-                        type="button"
-                        onClick={() => add('rejoin', { playerId: p.id })}
-                      >
-                        {t('board.rejoin', {
-                          score: state.rejoinScore,
-                          entry: formatAmount(rules.entry, cur),
-                        })}
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-              {(!pool || finished) && (
-                <div
-                  className={`net ${state.nets[p.id] > 0 ? 'up' : state.nets[p.id] < 0 ? 'down' : ''}`}
-                >
-                  {signed(state.nets[p.id], cur)}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </section>
+      <div
+        className={`live-bar${finished ? ' done' : paused ? ' paused' : ''}`}
+        role="timer"
+        aria-live="off"
+      >
+        {finished ? (
+          <span>
+            {t('board.played', { time: duration(played), start: timeOfDay(game.startedAt) })}
+          </span>
+        ) : (
+          <>
+            <span className="live-dot" aria-hidden="true" />
+            <strong>{paused ? t('board.pausedShort') : t('board.live')}</strong>
+            <span className="muted">
+              · {t('board.started', { time: timeOfDay(game.startedAt) })}
+            </span>
+            <span className="clock">{clock(played)}</span>
+          </>
+        )}
+      </div>
 
-      {state.rounds.length > 0 && (
-        <section className="stack">
-          <h3 className="section-title">{t('board.rounds')}</h3>
-          <div className="table-wrap">
-            <table className="rounds">
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  {players.map((p) => (
-                    <th key={p.id} scope="col">
-                      {p.displayName}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[...state.rounds].reverse().map((r) => (
-                  <tr key={r.eventId}>
-                    <th scope="row">{r.number}</th>
-                    {players.map((p) => (
-                      <td key={p.id} className={r.winnerId === p.id ? 'won' : ''}>
-                        {r.winnerId === p.id ? '★ 0' : (r.points[p.id] ?? '—')}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {finished ? (
-        <section className="stack">
-          <h3 className="section-title">{t('settle.title')}</h3>
-          {lines.length === 0 && <p className="muted">{t('settle.nothing')}</p>}
-          {lines.map((l) => (
-            <label key={l.id} className="card settle-line">
-              <input
-                type="checkbox"
-                checked={ticks[l.id] ?? l.settled}
-                disabled={l.id.startsWith('preview-')}
-                onChange={(e) => toggleLine(l.id, e.target.checked)}
-              />
-              <span className="grow">
-                {names[l.from]} → {names[l.to]}
-              </span>
-              <strong>{formatAmount(l.amount, cur)}</strong>
-            </label>
-          ))}
-          {lines.length > 0 && <p className="fine">{t('settle.help', { n: lines.length })}</p>}
-          <button className="btn primary" type="button" onClick={share}>
-            {copied ? t('groups.copied') : t('settle.share')}
-          </button>
-          <Link className="btn secondary as-link" to={`/groups/${game.groupId}`}>
-            {t('board.backToGroup')}
-          </Link>
-        </section>
-      ) : (
+      {!finished && (
         <section className="stack">
           {paused ? (
             <div className="notice paused" role="status">
@@ -415,6 +324,132 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
             <button className="btn link danger" type="button" onClick={() => setConfirm('end')}>
               {t('board.end')}
             </button>
+          </div>
+        </section>
+      )}
+
+      <section className="stack">
+        {ordered.map((p) => {
+          const total = state.totals[p.id];
+          const isOut = state.out.includes(p.id);
+          const pct = pool ? Math.min(100, (total / rules.poolLimit) * 100) : 0;
+          return (
+            <div
+              key={p.id}
+              className={`card player-card${isOut ? ' out' : ''}${state.winnerId === p.id ? ' winner' : ''}`}
+            >
+              <div className="row">
+                <span>
+                  <strong>{p.displayName}</strong>
+                  {p.id === detail.myPlayerId && (
+                    <span className="muted small"> · {t('groups.you')}</span>
+                  )}
+                  {state.winnerId === p.id && <span className="badge"> {t('board.winner')}</span>}
+                  {isOut && <span className="badge out"> {t('board.out')}</span>}
+                </span>
+                <span className="total" aria-label={t('board.totalFor', { name: p.displayName })}>
+                  {total}
+                </span>
+              </div>
+              {pool && (
+                <>
+                  <div className="bar" aria-hidden="true">
+                    <div style={{ width: `${pct}%` }} className={pct > 80 ? 'hot' : ''} />
+                  </div>
+                  <div className="row small muted">
+                    <span>
+                      {isOut
+                        ? t('board.outAt', { limit: rules.poolLimit })
+                        : t('board.toGo', {
+                            n: pointsToGo(rules, total),
+                            drops: dropsLeft(rules, total),
+                          })}
+                      {state.entries[p.id] > 1 &&
+                        ` · ${t('board.rejoined', { count: state.entries[p.id] - 1 })}`}
+                    </span>
+                    {isOut && state.rejoinScore !== null && !finished && (
+                      <button
+                        className="btn link"
+                        type="button"
+                        onClick={() => add('rejoin', { playerId: p.id })}
+                      >
+                        {t('board.rejoin', {
+                          score: state.rejoinScore,
+                          entry: formatAmount(rules.entry, cur),
+                        })}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+              {(!pool || finished) && (
+                <div
+                  className={`net ${state.nets[p.id] > 0 ? 'up' : state.nets[p.id] < 0 ? 'down' : ''}`}
+                >
+                  {signed(state.nets[p.id], cur)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </section>
+
+      {finished && (
+        <section className="stack">
+          <h3 className="section-title">{t('settle.title')}</h3>
+          {lines.length === 0 && <p className="muted">{t('settle.nothing')}</p>}
+          {lines.map((l) => (
+            <label key={l.id} className="card settle-line">
+              <input
+                type="checkbox"
+                checked={ticks[l.id] ?? l.settled}
+                disabled={l.id.startsWith('preview-')}
+                onChange={(e) => toggleLine(l.id, e.target.checked)}
+              />
+              <span className="grow">
+                {names[l.from]} → {names[l.to]}
+              </span>
+              <strong>{formatAmount(l.amount, cur)}</strong>
+            </label>
+          ))}
+          {lines.length > 0 && <p className="fine">{t('settle.help', { n: lines.length })}</p>}
+          <button className="btn primary" type="button" onClick={share}>
+            {copied ? t('groups.copied') : t('settle.share')}
+          </button>
+          <Link className="btn secondary as-link" to={`/groups/${game.groupId}`}>
+            {t('board.backToGroup')}
+          </Link>
+        </section>
+      )}
+
+      {state.rounds.length > 0 && (
+        <section className="stack">
+          <h3 className="section-title">{t('board.rounds')}</h3>
+          <div className="table-wrap">
+            <table className="rounds">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  {players.map((p) => (
+                    <th key={p.id} scope="col">
+                      {p.displayName}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[...state.rounds].reverse().map((r) => (
+                  <tr key={r.eventId}>
+                    <th scope="row">{r.number}</th>
+                    {players.map((p) => (
+                      <td key={p.id} className={r.winnerId === p.id ? 'won' : ''}>
+                        {r.winnerId === p.id ? '★ 0' : (r.points[p.id] ?? '—')}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
       )}

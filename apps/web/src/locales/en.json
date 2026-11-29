@@ -265,7 +265,11 @@
     "pause": "Pause game",
     "resume": "Resume",
     "pausedTitle": "Game paused.",
-    "pausedHelp": "Scores are kept. Anyone in the group can resume it later."
+    "pausedHelp": "Scores are kept. Anyone in the group can resume it later.",
+    "live": "LIVE",
+    "pausedShort": "PAUSED",
+    "started": "started {{time}}",
+    "played": "Played {{time}} · started {{start}}"
   },
   "settle": {
     "title": "Settle up (points)",
