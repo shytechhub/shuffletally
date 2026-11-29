@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GAME_TYPES, GAME_SUITS, type HealthResponse } from '@shuffletally/shared';
+import type { Me } from '../lib/api';
 
 const RED_SUITS = new Set(['♥', '♦']);
 
-export function Welcome() {
+export function Welcome({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { t } = useTranslation();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [failed, setFailed] = useState(false);
@@ -18,11 +19,18 @@ export function Welcome() {
 
   return (
     <main className="page">
-      <header>
-        <h1 className="brand">
-          Shuffle<span>Tally</span>
-        </h1>
-        <p className="tagline">{t('app.tagline')}</p>
+      <header className="topbar">
+        <div>
+          <h1 className="brand">
+            Shuffle<span>Tally</span>
+          </h1>
+          <p className="tagline">
+            {t('app.tagline')} · {t('welcome.hi', { name: me.displayName })}
+          </p>
+        </div>
+        <button className="btn ghost" type="button" onClick={onSignOut}>
+          {t('signIn.signOut')}
+        </button>
       </header>
 
       <h2 className="heading">{t('welcome.heading')}</h2>

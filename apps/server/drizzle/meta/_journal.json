@@ -8,6 +8,13 @@
       "when": 1795965807216,
       "tag": "0000_old_selene",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795967093901,
+      "tag": "0001_auth_sign_in",
+      "breakpoints": true
     }
   ]
 }

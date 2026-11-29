@@ -5,7 +5,8 @@
   },
   "welcome": {
     "heading": "Which game are you scoring tonight?",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "hi": "Hi, {{name}}"
   },
   "games": {
     "rummy13": "13-Card Rummy",
@@ -23,5 +24,45 @@
   },
   "legal": {
     "noMoney": "For fun scorekeeping only — no real money handled."
+  },
+  "common": {
+    "loading": "Loading…",
+    "wait": "Please wait…"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "subtitle": "Use your phone number. We'll text you a 6-digit code.",
+    "country": "Country code",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "Mobile number",
+    "ageConfirm": "I am 18 or older",
+    "sendCode": "Send code",
+    "privacy": "Your number is only used to sign in. It is never shown to other players.",
+    "codeTitle": "Enter your code",
+    "codeSent": "We sent a code to {{phone}}.",
+    "devHint": "Testing mode: no text is sent — use code 123456.",
+    "codeLabel": "6-digit code",
+    "verify": "Sign in",
+    "resend": "Send a new code",
+    "changeNumber": "Change number",
+    "signOut": "Sign out"
+  },
+  "name": {
+    "title": "What should we call you?",
+    "subtitle": "This is the name your groups will see. You can use a different name in each group later.",
+    "label": "Display name",
+    "save": "Continue"
+  },
+  "errors": {
+    "network": "Something went wrong. Check your connection and try again.",
+    "age_required": "Please confirm you are 18 or older.",
+    "invalid_phone": "That phone number doesn't look right.",
+    "too_many_codes": "Too many codes requested. Please wait 15 minutes and try again.",
+    "sms_unavailable": "We can't send texts right now. Please try again later.",
+    "invalid_code": "Enter the 6-digit code.",
+    "wrong_code": "That code isn't right. Try again.",
+    "code_expired": "That code has expired. Send a new one.",
+    "invalid_name": "Use 1–30 characters.",
+    "not_signed_in": "Please sign in again."
   }
 }

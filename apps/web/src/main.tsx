@@ -3,10 +3,10 @@ import { createRoot } from 'react-dom/client';
 import './i18n';
 import './styles/tokens.css';
 import './styles/app.css';
-import { Welcome } from './pages/Welcome';
+import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Welcome />
+    <App />
   </StrictMode>,
 );

@@ -3,7 +3,7 @@
 Score keeping for card nights — 13-card Rummy, 7-card Rummy, Poker, Blackjack, Spades.
 **Scorebook only: the app never holds, moves or collects money.**
 
-Start with [`docs/HANDOVER.md`](docs/HANDOVER.md) — the full plan, rules and build stages.
+Start with [`docs/HANDOVER.md`](docs/HANDOVER.md) — the full plan, rules and build stages. Database rules: [`docs/DATABASE.md`](docs/DATABASE.md).
 
 ## Layout
 ```
@@ -19,7 +19,9 @@ docs/             handover + setup notes
 |---|---|---|
 | `DATABASE_URL` | yes | any PostgreSQL (Replit, Neon, Railway…) |
 | `PORT` | no | server port, default 3001 |
-| `SESSION_SECRET` | later | sign-in sessions |
+| `SESSION_SECRET` | before real users | sign-in sessions |
+| `PHONE_PEPPER` | before real users | hashes phone numbers — never change once set |
+| `AUTH_DEV_CODE` | test deploys only | fixed sign-in code; dev uses `123456` automatically |
 | `GITHUB_TOKEN` | Replit only | launcher auto-pull if repo is private |
 
 Never commit secrets. Use Replit Secrets / your host's env settings.

@@ -2,9 +2,14 @@
   "name": "shuffletally",
   "private": true,
   "version": "0.1.0",
-  "description": "ShuffleTally – Card Night Scorebook",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=20" },
+  "description": "ShuffleTally \u2013 Card Night Scorebook",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "concurrently -n server,web -c yellow,green \"npm run dev -w @shuffletally/server\" \"npm run dev -w @shuffletally/web\"",
     "build": "npm run build -w @shuffletally/web && npm run build -w @shuffletally/server",
@@ -19,5 +24,10 @@
     "concurrently": "^10.0.7",
     "prettier": "^3.10.1",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": ">=0.25.0"
+    }
   }
 }

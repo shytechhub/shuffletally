@@ -3,17 +3,24 @@ import fs from 'node:fs';
 import express from 'express';
 import type { HealthResponse } from '@shuffletally/shared';
 import { dbHealthy } from './db/client';
+import { config } from './config';
+import { authRouter } from './auth/routes';
+import { loadUser } from './auth/session';
 
 const app = express();
-const PORT = Number(process.env.PORT ?? 3001);
-const isProd = process.env.NODE_ENV === 'production';
+const PORT = config.port;
+const isProd = config.isProd;
 
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
+app.use('/api', loadUser);
 
 app.get('/api/health', async (_req, res) => {
   const body: HealthResponse = { ok: true, db: await dbHealthy(), time: new Date().toISOString() };
   res.json(body);
 });
+
+app.use('/api/auth', authRouter);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'not_found' });

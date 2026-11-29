@@ -7,6 +7,7 @@ import {
   jsonb,
   timestamp,
   primaryKey,
+  index,
   unique,
 } from 'drizzle-orm/pg-core';
 
@@ -18,9 +19,39 @@ const timestamps = {
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   phoneHash: text('phone_hash').unique(),
-  displayName: text('display_name').notNull(),
+  /** Null until the user picks a name right after first sign-in. */
+  displayName: text('display_name'),
   locale: text('locale').notNull().default('en'),
+  /** When the user confirmed they are 18 or older (required to sign in). */
+  ageConfirmedAt: timestamp('age_confirmed_at', { withTimezone: true }),
   ...timestamps,
+});
+
+/** One-time sign-in codes. Only hashes are stored. */
+export const otpCodes = pgTable(
+  'otp_codes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    phoneHash: text('phone_hash').notNull(),
+    codeHash: text('code_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    consumedAt: timestamp('consumed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('otp_codes_phone_created_idx').on(t.phoneHash, t.createdAt)],
+);
+
+/** Signed-in devices. The cookie holds a random token; only its hash is stored. */
+export const authSessions = pgTable('auth_sessions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const groups = pgTable('groups', {
