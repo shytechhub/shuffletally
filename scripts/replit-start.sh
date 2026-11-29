@@ -54,16 +54,35 @@ pull_latest() {
   remote_sha="$(git rev-parse FETCH_HEAD 2>/dev/null)" || { log "could not read fetched commit"; return 1; }
   [[ "$local_sha" == "$remote_sha" ]] && return 1
 
-  if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
-    log "local edits present — NOT pulling. Commit/push or discard them first."
+  # Replit rewrites .replit by itself (ports, workflows). Don't let that block updates:
+  # set it aside, update, then put Replit's version back.
+  local changed others replit_stashed=0
+  changed="$(git status --porcelain --untracked-files=no | awk '{print $2}')"
+  others="$(grep -vx '.replit' <<<"$changed" || true)"
+  if [[ -n "$others" ]]; then
+    log "local edits present — NOT pulling. Commit/push or discard them first:"
+    log "$(tr '\n' ' ' <<<"$others")"
     return 1
   fi
+  if grep -qx '.replit' <<<"$changed"; then
+    git stash push --quiet -- .replit && replit_stashed=1
+  fi
+
+  local updated=1
   if git merge --ff-only --quiet FETCH_HEAD; then
     log "updated ${local_sha:0:7} -> ${remote_sha:0:7}"
-    return 0
+    updated=0
+  else
+    log "cannot fast-forward (branches diverged) — keeping current code"
   fi
-  log "cannot fast-forward (branches diverged) — keeping current code"
-  return 1
+
+  if (( replit_stashed )); then
+    if ! git stash pop --quiet 2>/dev/null; then
+      git checkout -- .replit && git stash drop --quiet
+      log ".replit changed on GitHub and in Replit — kept the GitHub version"
+    fi
+  fi
+  return $updated
 }
 
 install_deps() {
