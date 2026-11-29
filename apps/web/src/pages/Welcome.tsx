@@ -11,8 +11,7 @@ import type { Me } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
-
-const RED_SUITS = new Set(['♥', '♦']);
+import { GameTiles } from '../components/GameTiles';
 
 export function Welcome({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { t } = useTranslation();
@@ -20,6 +19,7 @@ export function Welcome({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const [code, setCode] = useState('');
+  const [pickGroup, setPickGroup] = useState(false);
   const { data } = useApi<{ groups: GroupSummary[] }>('/groups');
   const groups = data?.groups ?? [];
 
@@ -81,19 +81,18 @@ export function Welcome({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
       </section>
 
       <h2 className="heading">{t('welcome.heading')}</h2>
-      <div className="tiles">
-        {GAME_TYPES.map((game) => {
-          const suit = GAME_SUITS[game];
-          return (
-            <button key={game} type="button" className="tile" title={t('welcome.comingSoon')}>
-              <span className={`suit${RED_SUITS.has(suit) ? ' red' : ''}`} aria-hidden="true">
-                {suit}
-              </span>
-              {t(`games.${game}`)}
-            </button>
-          );
-        })}
-      </div>
+      <GameTiles
+        onPick={() => {
+          if (groups.length === 1) navigate(`/groups/${groups[0].id}`);
+          else if (groups.length === 0) navigate('/groups/new');
+          else setPickGroup(true);
+        }}
+      />
+      {pickGroup && (
+        <p className="hint" role="status">
+          {t('play.pickGroup')}
+        </p>
+      )}
 
       <div className="status" role="status">
         {!health && !failed && t('status.checking')}

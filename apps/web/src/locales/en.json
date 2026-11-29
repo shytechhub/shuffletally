@@ -5,7 +5,6 @@
   },
   "welcome": {
     "heading": "Which game are you scoring tonight?",
-    "comingSoon": "Coming soon",
     "hi": "Hi, {{name}}"
   },
   "games": {
@@ -81,7 +80,9 @@
     "admin_only": "Only group admins can do that.",
     "phone_in_group": "That phone number is already on a player in this group.",
     "cannot_unclaim_self": "You can't undo your own name.",
-    "cannot_unclaim_admin": "You can't undo another admin's name."
+    "cannot_unclaim_admin": "You can't undo another admin's name.",
+    "last_member": "You're the only member, so you can't leave. Add someone first.",
+    "nothing_to_change": "Nothing to change."
   },
   "currency": {
     "USD": "US Dollar",
@@ -154,5 +155,22 @@
     "undoClaim": "Undo claim",
     "confirmUndo": "Confirm undo",
     "undoHelp": "Undoing puts the name back on the list and removes that person from the group. Their past scores stay with the name."
+  },
+  "play": {
+    "start": "Start a game",
+    "comingSoon": "Scoring for {{game}} opens in the next update (stage 2).",
+    "pickGroup": "Pick a group above first, then start a game from its page."
+  },
+  "settings": {
+    "open": "Group settings",
+    "title": "Group settings",
+    "save": "Save changes",
+    "currencyNote": "New games will use this currency. Games already played keep their own currency — nothing is converted."
+  },
+  "leave": {
+    "button": "Leave group",
+    "confirm": "Yes, leave",
+    "explain": "Your name and past scores stay in the group as a guest. Your account and phone number are removed from it. You can rejoin with the invite.",
+    "adminNote": "You're an admin. If nobody else is, the member who joined earliest becomes admin."
   }
 }

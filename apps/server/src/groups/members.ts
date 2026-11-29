@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { and, eq, isNull } from 'drizzle-orm';
-import { PLAYER_NAME_MAX, type InvitePreview } from '@shuffletally/shared';
+import {
+  GROUP_NAME_MAX,
+  PLAYER_NAME_MAX,
+  isCurrency,
+  type InvitePreview,
+} from '@shuffletally/shared';
 import { db } from '../db/client';
 import { claimEvents, groupMembers, groups, normalizeName, players } from '../db/schema';
 import { config } from '../config';
@@ -237,6 +242,70 @@ membersRouter.post('/:id/players/:playerId/unclaim', async (req, res) => {
           isNull(claimEvents.undoneAt),
         ),
       );
+  });
+  res.json({ ok: true });
+});
+
+/** Admin: rename the group and/or change its currency (future games only — each game keeps its own). */
+membersRouter.post('/:id/settings', async (req, res) => {
+  const groupId = String(req.params.id);
+  if (!uuidOk(groupId) || !(await requireAdmin(groupId, req.user!.id))) {
+    return res.status(403).json({ error: 'admin_only' });
+  }
+  const patch: Partial<typeof groups.$inferInsert> = {};
+  if (req.body?.name !== undefined) {
+    const name = String(req.body.name).trim().replace(/\s+/g, ' ');
+    if (name.length < 1 || name.length > GROUP_NAME_MAX) {
+      return res.status(400).json({ error: 'invalid_group_name' });
+    }
+    patch.name = name;
+  }
+  if (req.body?.currency !== undefined) {
+    if (!isCurrency(req.body.currency)) return res.status(400).json({ error: 'invalid_currency' });
+    patch.currency = req.body.currency;
+  }
+  if (!Object.keys(patch).length) return res.status(400).json({ error: 'nothing_to_change' });
+  await db
+    .update(groups)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(groups.id, groupId));
+  res.json({ ok: true });
+});
+
+/**
+ * Leave a group. My name and past scores stay in the group (as a guest name); my account link and
+ * phone number are removed from it (doc 04). If I'm the only admin, the longest-standing member
+ * becomes admin (doc 07). The last member can't leave (deleting groups comes later).
+ */
+membersRouter.post('/:id/leave', async (req, res) => {
+  const groupId = String(req.params.id);
+  const me = req.user!;
+  if (!uuidOk(groupId)) return res.status(404).json({ error: 'not_found' });
+  const mine = await isMember(groupId, me.id);
+  if (!mine) return res.status(404).json({ error: 'not_found' });
+
+  const members = await db
+    .select({ userId: groupMembers.userId, role: groupMembers.role })
+    .from(groupMembers)
+    .where(eq(groupMembers.groupId, groupId))
+    .orderBy(groupMembers.joinedAt);
+  const others = members.filter((m) => m.userId !== me.id);
+  if (!others.length) return res.status(400).json({ error: 'last_member' });
+
+  await db.transaction(async (tx) => {
+    if (mine.role === 'admin' && !others.some((m) => m.role === 'admin')) {
+      await tx
+        .update(groupMembers)
+        .set({ role: 'admin' })
+        .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, others[0].userId)));
+    }
+    await tx
+      .update(players)
+      .set({ userId: null, claimedAt: null, phoneHash: null, updatedAt: new Date() })
+      .where(and(eq(players.groupId, groupId), eq(players.userId, me.id)));
+    await tx
+      .delete(groupMembers)
+      .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, me.id)));
   });
   res.json({ ok: true });
 });

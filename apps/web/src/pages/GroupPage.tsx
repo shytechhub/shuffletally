@@ -6,6 +6,9 @@ import QRCode from 'qrcode';
 import type { GroupDetail } from '@shuffletally/shared';
 import type { Me } from '../lib/api';
 import { AddPlayer } from '../components/AddPlayer';
+import { GroupSettings } from '../components/GroupSettings';
+import { LeaveGroup } from '../components/LeaveGroup';
+import { GameTiles } from '../components/GameTiles';
 import { useApi } from '../lib/useApi';
 import { currencySymbol } from '../lib/currency';
 import { TopBar } from '../components/TopBar';
@@ -19,6 +22,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState<string | null>(null);
+  const [gameNote, setGameNote] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const isAdmin = group?.role === 'admin';
 
@@ -68,6 +72,18 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
               {t('groups.freeGamesLeft', { count: group.freeGamesLeft })}
             </p>
           </header>
+
+          <section className="stack">
+            <h3 className="section-title">{t('play.start')}</h3>
+            <GameTiles
+              onPick={(g) => setGameNote(t('play.comingSoon', { game: t(`games.${g}`) }))}
+            />
+            {gameNote && (
+              <p className="hint" role="status">
+                {gameNote}
+              </p>
+            )}
+          </section>
 
           <section className="card invite">
             <h3 className="section-title">{t('groups.inviteTitle')}</h3>
@@ -140,6 +156,17 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
               <p className="error">{t(`errors.${actionError}`, t('errors.network'))}</p>
             )}
             {isAdmin && <AddPlayer groupId={group.id} onAdded={reload} />}
+          </section>
+
+          <section className="stack">
+            {isAdmin && (
+              <GroupSettings
+                key={`${group.name}-${group.currency}`}
+                group={group}
+                onSaved={reload}
+              />
+            )}
+            <LeaveGroup groupId={group.id} isAdmin={isAdmin} />
           </section>
         </>
       )}
