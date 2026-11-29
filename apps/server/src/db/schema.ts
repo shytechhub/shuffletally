@@ -99,6 +99,25 @@ export const players = pgTable(
   (t) => [unique('players_group_name_uq').on(t.groupId, t.normalizedName)],
 );
 
+/** Who claimed which player name, how, and whether an admin undid it (doc 02). */
+export const claimEvents = pgTable('claim_events', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  groupId: uuid('group_id')
+    .notNull()
+    .references(() => groups.id, { onDelete: 'cascade' }),
+  playerId: uuid('player_id')
+    .notNull()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** phone_auto = matched the number the admin entered; manual = picked from the list; new = added themselves */
+  method: text('method', { enum: ['phone_auto', 'manual', 'new'] }).notNull(),
+  undoneBy: uuid('undone_by').references(() => users.id),
+  undoneAt: timestamp('undone_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const sessions = pgTable('sessions', {
   id: uuid('id').primaryKey().defaultRandom(),
   groupId: uuid('group_id')

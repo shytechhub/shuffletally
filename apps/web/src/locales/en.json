@@ -28,7 +28,8 @@
   "common": {
     "loading": "Loading…",
     "wait": "Please wait…",
-    "back": "Back"
+    "back": "Back",
+    "cancel": "Cancel"
   },
   "signIn": {
     "title": "Sign in",
@@ -71,7 +72,16 @@
     "invalid_currency": "Pick a currency.",
     "free_group_limit": "You've already created your free group. More groups come with a Group Pass (coming soon).",
     "name_required": "Please set your display name first.",
-    "invite_not_found": "We couldn't find a group with that code. Check it and try again."
+    "invite_not_found": "We couldn't find a group with that code. Check it and try again.",
+    "already_claimed": "Someone just claimed that name. Pick another or add yourself.",
+    "claim_reserved": "That name is reserved for someone else's phone number.",
+    "name_taken": "That name is already used in this group.",
+    "group_full": "This group is full.",
+    "player_not_found": "That name isn't in this group any more.",
+    "admin_only": "Only group admins can do that.",
+    "phone_in_group": "That phone number is already on a player in this group.",
+    "cannot_unclaim_self": "You can't undo your own name.",
+    "cannot_unclaim_admin": "You can't undo another admin's name."
   },
   "currency": {
     "USD": "US Dollar",
@@ -118,6 +128,31 @@
   "join": {
     "title": "Join a group",
     "open": "Open group",
-    "comingSoon": "Joining and picking your name is coming in the next update."
+    "whichOne": "Which one is you?",
+    "whichHelp": "Pick your name to bring in your past games. Not on the list? Add yourself.",
+    "claimed": "Claimed",
+    "reserved": "Reserved",
+    "available": "Available",
+    "thatsMe": "That's me",
+    "imNew": "I'm new — add me",
+    "yourName": "Your name in this group",
+    "uniqueHelp": "Names must be unique in a group. If yours is taken, add a letter or last name.",
+    "useSuggestion": "Use \"{{name}}\"",
+    "joinAsNew": "Join as {{name}}",
+    "continueAs": "Continue as {{name}}",
+    "pickFirst": "Pick your name",
+    "noneFree": "All names are taken — add yourself as new.",
+    "autoMatch": "Your phone number matches \"{{name}}\" in this group, so that name is yours."
+  },
+  "players": {
+    "add": "Add player",
+    "name": "Name",
+    "phoneOptional": "Phone number (optional)",
+    "phoneHelp": "If you add their number, that person gets this name automatically when they join. Nobody else can claim it. Numbers are never shown.",
+    "addButton": "Add",
+    "phoneSaved": "phone saved",
+    "undoClaim": "Undo claim",
+    "confirmUndo": "Confirm undo",
+    "undoHelp": "Undoing puts the name back on the list and removes that person from the group. Their past scores stay with the name."
   }
 }

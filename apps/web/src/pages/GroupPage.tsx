@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { api, ApiError } from '../lib/api';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import type { GroupDetail } from '@shuffletally/shared';
 import type { Me } from '../lib/api';
+import { AddPlayer } from '../components/AddPlayer';
 import { useApi } from '../lib/useApi';
 import { currencySymbol } from '../lib/currency';
 import { TopBar } from '../components/TopBar';
@@ -12,10 +14,24 @@ import { Footer } from '../components/Footer';
 export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { data, error } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
+  const { data, error, reload } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirmUndo, setConfirmUndo] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const isAdmin = group?.role === 'admin';
+
+  async function undoClaim(playerId: string) {
+    setActionError(null);
+    try {
+      await api(`/groups/${id}/players/${playerId}/unclaim`, {});
+      setConfirmUndo(null);
+      reload();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.code : 'network');
+    }
+  }
 
   const link = group ? `${window.location.origin}/join/${group.inviteCode}` : '';
 
@@ -73,15 +89,57 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                   <span className="avatar small" aria-hidden="true">
                     {p.displayName[0]}
                   </span>
-                  <span className="grow">{p.displayName}</span>
-                  {p.isMe ? (
-                    <span className="badge">{t('groups.you')}</span>
-                  ) : (
-                    !p.claimed && <span className="muted small">{t('groups.guest')}</span>
-                  )}
+                  <span className="grow">
+                    {p.displayName}
+                    <span className="muted small">
+                      {[
+                        p.isAdmin ? t('groups.admin') : null,
+                        p.claimed ? null : t('groups.guest'),
+                        isAdmin && p.hasPhone && !p.claimed ? t('players.phoneSaved') : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                  {p.isMe && <span className="badge">{t('groups.you')}</span>}
+                  {isAdmin &&
+                    p.claimed &&
+                    !p.isMe &&
+                    !p.isAdmin &&
+                    (confirmUndo === p.id ? (
+                      <span className="inline-actions">
+                        <button
+                          className="btn link danger"
+                          type="button"
+                          onClick={() => undoClaim(p.id)}
+                        >
+                          {t('players.confirmUndo')}
+                        </button>
+                        <button
+                          className="btn link"
+                          type="button"
+                          onClick={() => setConfirmUndo(null)}
+                        >
+                          {t('common.cancel')}
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        className="btn link"
+                        type="button"
+                        onClick={() => setConfirmUndo(p.id)}
+                      >
+                        {t('players.undoClaim')}
+                      </button>
+                    ))}
                 </li>
               ))}
             </ul>
+            {confirmUndo && <p className="fine">{t('players.undoHelp')}</p>}
+            {actionError && (
+              <p className="error">{t(`errors.${actionError}`, t('errors.network'))}</p>
+            )}
+            {isAdmin && <AddPlayer groupId={group.id} onAdded={reload} />}
           </section>
         </>
       )}

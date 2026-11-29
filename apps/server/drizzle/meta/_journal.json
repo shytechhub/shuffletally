@@ -15,6 +15,13 @@
       "when": 1795967093901,
       "tag": "0001_auth_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795970387090,
+      "tag": "0002_claim_events",
+      "breakpoints": true
     }
   ]
 }

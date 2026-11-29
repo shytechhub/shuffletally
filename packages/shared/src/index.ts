@@ -57,6 +57,10 @@ export interface GroupPlayer {
   displayName: string;
   claimed: boolean;
   isMe: boolean;
+  /** Admins only: a phone number is saved for auto-claim (the number itself is never sent). */
+  hasPhone?: boolean;
+  /** Admins only: this player is an admin of the group. */
+  isAdmin?: boolean;
 }
 
 export interface GroupDetail extends GroupSummary {
@@ -64,3 +68,26 @@ export interface GroupDetail extends GroupSummary {
 }
 
 export const GROUP_NAME_MAX = 40;
+
+export interface InvitePlayer {
+  id: string;
+  displayName: string;
+  claimed: boolean;
+  /** Admin saved a phone number for this name — only that number can claim it. */
+  reserved: boolean;
+  /** The admin saved *my* phone number for this name — it will be claimed automatically. */
+  matchesMe: boolean;
+}
+
+export interface InvitePreview {
+  id: string;
+  name: string;
+  currency: Currency;
+  inviteCode: string;
+  playerCount: number;
+  alreadyMember: boolean;
+  full: boolean;
+  players: InvitePlayer[];
+}
+
+export const PLAYER_NAME_MAX = 30;

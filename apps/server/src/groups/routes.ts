@@ -10,13 +10,13 @@ import { db } from '../db/client';
 import { groupMembers, groups, normalizeName, players } from '../db/schema';
 import { config } from '../config';
 import { requireUser } from '../auth/session';
-import { makeInviteCode, normalizeInviteCode } from './invite';
+import { makeInviteCode } from './invite';
 
 export const groupsRouter = Router();
 groupsRouter.use(requireUser);
 
 // Written with explicit table names: Drizzle drops qualifiers on single-table selects.
-const playerCount = sql<number>`(select count(*)::int from players p where p.group_id = "groups"."id")`;
+export const playerCount = sql<number>`(select count(*)::int from players p where p.group_id = "groups"."id")`;
 
 function cleanName(input: unknown): string | null {
   const name = String(input ?? '')
@@ -116,10 +116,21 @@ groupsRouter.get('/:id', async (req, res) => {
   if (!row) return res.status(404).json({ error: 'not_found' });
 
   const list = await db
-    .select({ id: players.id, displayName: players.displayName, userId: players.userId })
+    .select({
+      id: players.id,
+      displayName: players.displayName,
+      userId: players.userId,
+      phoneHash: players.phoneHash,
+      role: groupMembers.role,
+    })
     .from(players)
+    .leftJoin(
+      groupMembers,
+      and(eq(groupMembers.groupId, players.groupId), eq(groupMembers.userId, players.userId)),
+    )
     .where(eq(players.groupId, id))
     .orderBy(players.createdAt);
+  const admin = row.role === 'admin';
 
   const detail: GroupDetail = {
     ...(row as GroupSummary),
@@ -128,25 +139,8 @@ groupsRouter.get('/:id', async (req, res) => {
       displayName: p.displayName,
       claimed: p.userId !== null,
       isMe: p.userId === req.user!.id,
+      ...(admin ? { hasPhone: p.phoneHash !== null, isAdmin: p.role === 'admin' } : {}),
     })),
   };
   res.json({ group: detail });
-});
-
-/** Preview a group from an invite code (used by the join screen). */
-groupsRouter.get('/invite/:code', async (req, res) => {
-  const code = normalizeInviteCode(String(req.params.code));
-  if (!code) return res.status(404).json({ error: 'invite_not_found' });
-  const [g] = await db
-    .select({ id: groups.id, name: groups.name, currency: groups.currency, playerCount })
-    .from(groups)
-    .where(eq(groups.inviteCode, code))
-    .limit(1);
-  if (!g) return res.status(404).json({ error: 'invite_not_found' });
-  const [member] = await db
-    .select({ role: groupMembers.role })
-    .from(groupMembers)
-    .where(and(eq(groupMembers.groupId, g.id), eq(groupMembers.userId, req.user!.id)))
-    .limit(1);
-  res.json({ invite: { ...g, inviteCode: code, alreadyMember: Boolean(member) } });
 });

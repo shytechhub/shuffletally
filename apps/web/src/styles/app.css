@@ -393,3 +393,52 @@ a.group-card:hover {
 .list li:last-child {
   border-bottom: none;
 }
+
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pick {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pick.selected {
+  border: 2px solid var(--accent);
+}
+.pick:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pick.new {
+  border-style: dashed;
+  justify-content: center;
+}
+.pick.new .grow {
+  align-items: center;
+}
+.pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.inline-actions {
+  display: flex;
+  gap: 10px;
+}
+.btn.link.danger {
+  color: var(--down);
+}

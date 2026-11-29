@@ -30,4 +30,7 @@ export const config = {
   freeGroupsPerUser: Number(process.env.FREE_GROUPS_PER_USER ?? 1),
   /** Free games for a new group (doc 06). Owner-configurable. */
   freeGamesPerGroup: Number(process.env.FREE_GAMES_PER_GROUP ?? 5),
+  /** Players per group (doc 06): free / Night Pass 15, Group Forever 30. Guests count. */
+  memberLimitFree: Number(process.env.MEMBER_LIMIT_FREE ?? 15),
+  memberLimitForever: Number(process.env.MEMBER_LIMIT_FOREVER ?? 30),
 } as const;
