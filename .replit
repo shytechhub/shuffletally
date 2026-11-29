@@ -22,3 +22,27 @@ deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]
 # In production the server serves the built web app on the public port.
 run = ["sh", "-c", "npm run db:migrate && PORT=5000 NODE_ENV=production npm start"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/replit-start.sh dev"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
