@@ -29,7 +29,7 @@ Never commit secrets. Use Replit Secrets / your host's env settings.
 npm install
 export DATABASE_URL=postgres://...     # or put it in .env (not committed)
 npm run db:migrate && npm run db:seed
-npm run dev                             # web http://localhost:5173, API :3001
+npm run dev                             # web http://localhost:5000, API :3001
 ```
 
 ## Run on Replit
