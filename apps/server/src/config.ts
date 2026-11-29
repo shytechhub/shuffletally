@@ -26,4 +26,8 @@ export const config = {
   codeMinutes: 10,
   maxCodesPer15Min: 5,
   maxAttemptsPerCode: 5,
+  /** Free groups a person can create (doc 06: 1 per phone, ever). Owner-configurable. */
+  freeGroupsPerUser: Number(process.env.FREE_GROUPS_PER_USER ?? 1),
+  /** Free games for a new group (doc 06). Owner-configurable. */
+  freeGamesPerGroup: Number(process.env.FREE_GAMES_PER_GROUP ?? 5),
 } as const;

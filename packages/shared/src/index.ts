@@ -14,3 +14,53 @@ export interface HealthResponse {
   db: boolean;
   time: string;
 }
+
+/** Currencies offered for a group. 'PTS' = points only, no currency symbol. */
+export const CURRENCIES = ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD', 'AED', 'SGD', 'PTS'] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+export const isCurrency = (v: unknown): v is Currency =>
+  typeof v === 'string' && (CURRENCIES as readonly string[]).includes(v);
+
+/** Best-guess currency for where the device is right now (from its time zone). */
+export function currencyForTimeZone(tz: string | undefined): Currency {
+  const z = tz ?? '';
+  if (z === 'Asia/Kolkata' || z === 'Asia/Calcutta') return 'INR';
+  if (z === 'Europe/London') return 'GBP';
+  if (z.startsWith('Australia/')) return 'AUD';
+  if (z === 'Asia/Dubai') return 'AED';
+  if (z === 'Asia/Singapore') return 'SGD';
+  if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina)/.test(z))
+    return 'CAD';
+  if (
+    /^Europe\/(Berlin|Paris|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Athens|Helsinki)/.test(
+      z,
+    )
+  )
+    return 'EUR';
+  return 'USD';
+}
+
+export interface GroupSummary {
+  id: string;
+  name: string;
+  currency: Currency;
+  inviteCode: string;
+  role: 'admin' | 'member';
+  playerCount: number;
+  plan: string;
+  freeGamesLeft: number;
+}
+
+export interface GroupPlayer {
+  id: string;
+  displayName: string;
+  claimed: boolean;
+  isMe: boolean;
+}
+
+export interface GroupDetail extends GroupSummary {
+  players: GroupPlayer[];
+}
+
+export const GROUP_NAME_MAX = 40;

@@ -27,7 +27,8 @@
   },
   "common": {
     "loading": "Loading…",
-    "wait": "Please wait…"
+    "wait": "Please wait…",
+    "back": "Back"
   },
   "signIn": {
     "title": "Sign in",
@@ -65,6 +66,58 @@
     "invalid_name": "Use 1–30 characters.",
     "not_signed_in": "Please sign in again.",
     "server_error": "Something went wrong on our side. Please try again in a moment.",
-    "not_found": "That isn't available yet."
+    "not_found": "That isn't available yet.",
+    "invalid_group_name": "Use 1–40 characters for the group name.",
+    "invalid_currency": "Pick a currency.",
+    "free_group_limit": "You've already created your free group. More groups come with a Group Pass (coming soon).",
+    "name_required": "Please set your display name first.",
+    "invite_not_found": "We couldn't find a group with that code. Check it and try again."
+  },
+  "currency": {
+    "USD": "US Dollar",
+    "INR": "Indian Rupee",
+    "GBP": "British Pound",
+    "EUR": "Euro",
+    "CAD": "Canadian Dollar",
+    "AUD": "Australian Dollar",
+    "AED": "UAE Dirham",
+    "SGD": "Singapore Dollar",
+    "PTS": "Points only (no currency)"
+  },
+  "groups": {
+    "yourGroups": "Your groups",
+    "none": "You're not in a group yet. Create one, or join with an invite code.",
+    "create": "New group",
+    "join": "Join",
+    "inviteCode": "Invite code",
+    "codePlaceholder": "Have a code? e.g. FRI-7K2Q",
+    "admin": "Admin",
+    "you": "You",
+    "guest": "Guest",
+    "playerCount_one": "{{count}} player",
+    "playerCount_other": "{{count}} players",
+    "freeGamesLeft_one": "{{count}} free game left",
+    "freeGamesLeft_other": "{{count}} free games left",
+    "createTitle": "New group",
+    "nameLabel": "Group name",
+    "namePlaceholder": "e.g. Friday Crew",
+    "currencyLabel": "Currency for scores",
+    "whereYouAre": "where you are",
+    "currencyHelp": "Scores are just notes — you can change this later. No conversion between currencies.",
+    "scorebookNotice": "ShuffleTally is a scorebook. It doesn't hold, send or collect money. Amounts are for keeping score only.",
+    "understand": "I understand",
+    "createButton": "Create group",
+    "inviteTitle": "Invite players",
+    "inviteHelp": "Friends scan the QR code or open the link, then sign in and pick their name.",
+    "share": "Share invite",
+    "copied": "Invite copied!",
+    "qrAlt": "QR code to join {{name}}",
+    "shareText": "Join our card night group \"{{name}}\" on ShuffleTally — code {{code}}:",
+    "players": "Players"
+  },
+  "join": {
+    "title": "Join a group",
+    "open": "Open group",
+    "comingSoon": "Joining and picking your name is coming in the next update."
   }
 }
