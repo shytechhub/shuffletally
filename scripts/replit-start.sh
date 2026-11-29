@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# ShuffleTally — Replit launcher
+#
+# Runs on every Replit "Run" and after every Replit restart (set it as the
+# run command in .replit). It:
+#   1. pulls the latest code from GitHub (fast-forward only, never overwrites local edits)
+#   2. installs dependencies when package-lock.json changed
+#   3. runs database migrations
+#   4. starts the app and keeps it running (restarts it if it crashes)
+#   5. checks GitHub every AUTO_PULL_INTERVAL seconds and restarts on new commits
+#   6. restarts on demand:  touch .restart   (from the Replit shell)
+#
+# Usage:   bash scripts/replit-start.sh [dev|start]     (default: dev)
+#
+# Optional env vars (Replit Secrets):
+#   DEPLOY_BRANCH       branch to follow                     (default: main)
+#   AUTO_PULL_INTERVAL  seconds between GitHub checks, 0=off (default: 60)
+#   GITHUB_TOKEN        only needed if the repo is private (fine-grained, read-only)
+
+set -uo pipefail
+
+MODE="${1:-dev}"
+BRANCH="${DEPLOY_BRANCH:-main}"
+INTERVAL="${AUTO_PULL_INTERVAL:-60}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+STATE_DIR="$ROOT/.replit-state"
+RESTART_FLAG="$ROOT/.restart"
+APP_PID=""
+
+cd "$ROOT" || exit 1
+mkdir -p "$STATE_DIR"
+
+log() { printf '[shuffletally %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
+
+git_auth() {
+  if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+    local basic
+    basic="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+    git -c "http.https://github.com/.extraheader=Authorization: Basic $basic" "$@"
+  else
+    git "$@"
+  fi
+}
+
+# Returns 0 if new commits were pulled, 1 otherwise.
+pull_latest() {
+  [[ -d .git ]] || { log "not a git repo, skipping pull"; return 1; }
+  if ! git_auth fetch --quiet origin "$BRANCH" 2>/dev/null; then
+    log "git fetch failed (offline or no access) — keeping current code"
+    return 1
+  fi
+  local local_sha remote_sha
+  local_sha="$(git rev-parse HEAD 2>/dev/null || echo none)"
+  remote_sha="$(git rev-parse "origin/$BRANCH")"
+  [[ "$local_sha" == "$remote_sha" ]] && return 1
+
+  if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+    log "local edits present — NOT pulling. Commit/push or discard them first."
+    return 1
+  fi
+  if git merge --ff-only --quiet "origin/$BRANCH"; then
+    log "updated ${local_sha:0:7} -> ${remote_sha:0:7}"
+    return 0
+  fi
+  log "cannot fast-forward (branches diverged) — keeping current code"
+  return 1
+}
+
+install_deps() {
+  [[ -f package.json ]] || return 0
+  local lock_hash=""
+  [[ -f package-lock.json ]] && lock_hash="$(sha1sum package-lock.json | cut -d' ' -f1)"
+  if [[ ! -d node_modules || "$lock_hash" != "$(cat "$STATE_DIR/lock.sha" 2>/dev/null)" ]]; then
+    log "installing dependencies"
+    if [[ -f package-lock.json ]]; then npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+    else npm install --no-audit --no-fund; fi
+    echo "$lock_hash" > "$STATE_DIR/lock.sha"
+  fi
+}
+
+run_migrations() {
+  if [[ -f package.json ]] && grep -q '"db:migrate"' package.json; then
+    log "running migrations"
+    npm run --silent db:migrate || log "migrations failed — check DATABASE_URL"
+  fi
+}
+
+start_app() {
+  if [[ ! -f package.json ]]; then
+    log "no package.json yet — nothing to start (waiting for scaffold)"
+    return
+  fi
+  if [[ "$MODE" == "start" ]] && grep -q '"build"' package.json; then
+    log "building"
+    npm run --silent build || log "build failed"
+  fi
+  log "starting: npm run $MODE"
+  setsid npm run "$MODE" &
+  APP_PID=$!
+}
+
+stop_app() {
+  if [[ -n "$APP_PID" ]] && kill -0 "$APP_PID" 2>/dev/null; then
+    log "stopping app"
+    kill -TERM -- "-$APP_PID" 2>/dev/null || kill -TERM "$APP_PID" 2>/dev/null
+    for _ in {1..10}; do kill -0 "$APP_PID" 2>/dev/null || break; sleep 1; done
+    kill -KILL -- "-$APP_PID" 2>/dev/null || true
+  fi
+  APP_PID=""
+}
+
+restart_app() { stop_app; install_deps; run_migrations; start_app; }
+
+trap 'stop_app; exit 0' INT TERM
+
+# --- boot ---------------------------------------------------------------
+log "branch=$BRANCH mode=$MODE auto-pull=${INTERVAL}s"
+pull_latest || true
+install_deps
+run_migrations
+start_app
+
+# --- watch loop -----------------------------------------------------------
+last_check=$(date +%s)
+backoff=2
+while true; do
+  sleep 2
+
+  if [[ -f "$RESTART_FLAG" ]]; then
+    rm -f "$RESTART_FLAG"
+    log "manual restart requested"
+    pull_latest || true
+    restart_app
+    continue
+  fi
+
+  if [[ -n "$APP_PID" ]] && ! kill -0 "$APP_PID" 2>/dev/null; then
+    log "app exited — restarting in ${backoff}s"
+    sleep "$backoff"
+    backoff=$(( backoff < 60 ? backoff * 2 : 60 ))
+    restart_app
+    continue
+  fi
+  [[ -n "$APP_PID" ]] && backoff=2
+
+  now=$(date +%s)
+  if (( INTERVAL > 0 && now - last_check >= INTERVAL )); then
+    last_check=$now
+    if pull_latest; then restart_app; fi
+    # scaffold arrived after boot
+    [[ -z "$APP_PID" && -f package.json ]] && restart_app
+  fi
+done

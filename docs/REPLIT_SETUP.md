@@ -60,7 +60,7 @@ Do only what this file asks. No extra features.
 
 ## 5. Scripts (root package.json)
 `dev` (web + server together), `build`, `start`, `db:generate`, `db:migrate`, `db:seed`.
-Configure `.replit` so **Run** = `npm run dev` and **Deploy** = build + start.
+Configure `.replit` so **Run** = `bash scripts/replit-start.sh dev` and **Deploy** run = `bash scripts/replit-start.sh start` (the script already exists — do not replace it). Add `.replit-state/` and `.restart` to `.gitignore`.
 
 ## 6. Hygiene
 - `.env.example` with DATABASE_URL, PORT, SESSION_SECRET (no real values).
