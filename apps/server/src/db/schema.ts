@@ -8,6 +8,9 @@ import {
   timestamp,
   primaryKey,
   index,
+  bigserial,
+  bigint,
+  uniqueIndex,
   unique,
 } from 'drizzle-orm/pg-core';
 
@@ -124,6 +127,8 @@ export const sessions = pgTable('sessions', {
     .notNull()
     .references(() => groups.id, { onDelete: 'cascade' }),
   gameType: text('game_type').notNull(),
+  /** points | pool | deals (rummy). Also kept in rules_snapshot; a column so history can filter. */
+  variant: text('variant'),
   tableLabel: text('table_label').notNull().default('Table 1'),
   currency: char('currency', { length: 3 }).notNull(),
   rulesSnapshot: jsonb('rules_snapshot').notNull().default({}),
@@ -135,18 +140,67 @@ export const sessions = pgTable('sessions', {
   ...timestamps,
 });
 
+/** Players taking part in a game, in seat order. */
+export const sessionPlayers = pgTable(
+  'session_players',
+  {
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    seat: integer('seat').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.playerId] })],
+);
+
 /** Append-only score log. Never update or delete rows; corrections are new events. */
-export const events = pgTable('events', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  sessionId: uuid('session_id')
-    .notNull()
-    .references(() => sessions.id, { onDelete: 'cascade' }),
-  deviceId: text('device_id').notNull(),
-  userId: uuid('user_id').references(() => users.id),
-  type: text('type').notNull(),
-  payload: jsonb('payload').notNull().default({}),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const events = pgTable(
+  'events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** Insertion order — the only order events are replayed in. */
+    seq: bigserial('seq', { mode: 'number' }).notNull(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    deviceId: text('device_id').notNull(),
+    /** Set by the device that created the event, so re-sending it after being offline is harmless. */
+    clientId: text('client_id'),
+    userId: uuid('user_id').references(() => users.id),
+    type: text('type').notNull(),
+    payload: jsonb('payload').notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('events_session_client_uq').on(t.sessionId, t.clientId),
+    index('events_session_seq_idx').on(t.sessionId, t.seq),
+  ],
+);
+
+/** Settle-up lines written when a game finishes (amounts in minor units of the game currency). */
+export const settlements = pgTable(
+  'settlements',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    fromPlayerId: uuid('from_player_id')
+      .notNull()
+      .references(() => players.id),
+    toPlayerId: uuid('to_player_id')
+      .notNull()
+      .references(() => players.id),
+    amount: bigint('amount', { mode: 'number' }).notNull(),
+    currency: char('currency', { length: 3 }).notNull(),
+    settledAt: timestamp('settled_at', { withTimezone: true }),
+    settledBy: uuid('settled_by').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('settlements_session_idx').on(t.sessionId)],
+);
 
 /** Lower-case, trimmed, single-spaced — used for per-group unique names. */
 export function normalizeName(name: string): string {

@@ -18,7 +18,8 @@
     "db:generate": "npm run db:generate -w @shuffletally/server",
     "db:migrate": "npm run db:migrate -w @shuffletally/server",
     "db:seed": "npm run db:seed -w @shuffletally/server",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "concurrently": "^10.0.7",

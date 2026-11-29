@@ -7,6 +7,7 @@ import { config } from './config';
 import { authRouter } from './auth/routes';
 import { groupsRouter } from './groups/routes';
 import { membersRouter } from './groups/members';
+import { gamesRouter } from './games/routes';
 import { loadUser, requireJson } from './auth/session';
 
 const app = express();
@@ -24,6 +25,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/groups', membersRouter, groupsRouter);
+app.use('/api', gamesRouter);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'not_found' });

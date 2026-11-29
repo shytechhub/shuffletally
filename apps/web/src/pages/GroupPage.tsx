@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../lib/api';
-import { useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
-import type { GroupDetail } from '@shuffletally/shared';
+import type { GameSummary, GroupDetail } from '@shuffletally/shared';
 import type { Me } from '../lib/api';
 import { AddPlayer } from '../components/AddPlayer';
 import { GroupSettings } from '../components/GroupSettings';
@@ -19,6 +19,11 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
   const { id } = useParams();
   const { data, error, reload } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
+  const navigate = useNavigate();
+  const { data: gamesData } = useApi<{ games: GameSummary[] }>(`/groups/${id}/games`);
+  const games = gamesData?.games ?? [];
+  const live = games.filter((g) => g.status === 'live');
+  const past = games.filter((g) => g.status === 'finished').slice(0, 10);
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState<string | null>(null);
@@ -75,8 +80,27 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
 
           <section className="stack">
             <h3 className="section-title">{t('play.start')}</h3>
+            {live.map((g) => (
+              <Link key={g.id} to={`/games/${g.id}`} className="card live-banner">
+                <span className="live-dot" aria-hidden="true" />
+                <span className="grow">
+                  <strong>
+                    {t(`games.${g.gameType}`)} · {t(`variant.${g.variant}`)}
+                  </strong>
+                  <span className="muted small">
+                    {t('play.inProgress')} · {g.tableLabel} ·{' '}
+                    {t('groups.playerCount', { count: g.playerCount })}
+                  </span>
+                </span>
+                <span className="badge">{t('play.open')}</span>
+              </Link>
+            ))}
             <GameTiles
-              onPick={(g) => setGameNote(t('play.comingSoon', { game: t(`games.${g}`) }))}
+              onPick={(g) =>
+                g === 'rummy13' || g === 'rummy7'
+                  ? navigate(`/groups/${id}/new/${g}`)
+                  : setGameNote(t('play.comingSoon', { game: t(`games.${g}`) }))
+              }
             />
             {gameNote && (
               <p className="hint" role="status">
@@ -84,6 +108,31 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
               </p>
             )}
           </section>
+
+          {past.length > 0 && (
+            <section className="stack">
+              <h3 className="section-title">{t('play.history')}</h3>
+              <ul className="card list">
+                {past.map((g) => (
+                  <li key={g.id}>
+                    <Link to={`/games/${g.id}`} className="history-row">
+                      <span className="grow">
+                        {t(`games.${g.gameType}`)} · {t(`variant.${g.variant}`)}
+                        <span className="muted small">
+                          {new Date(g.startedAt).toLocaleDateString(undefined, {
+                            month: 'short',
+                            day: 'numeric',
+                          })}{' '}
+                          · {t('groups.playerCount', { count: g.playerCount })}
+                        </span>
+                      </span>
+                      <span className="muted">›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="card invite">
             <h3 className="section-title">{t('groups.inviteTitle')}</h3>

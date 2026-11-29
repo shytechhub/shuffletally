@@ -91,3 +91,40 @@ export interface InvitePreview {
 }
 
 export const PLAYER_NAME_MAX = 30;
+
+export * from './rummy';
+export * from './settle';
+
+export interface GameSummary {
+  id: string;
+  gameType: GameType;
+  variant: string | null;
+  tableLabel: string;
+  currency: Currency;
+  status: 'live' | 'finished';
+  startedAt: string;
+  endedAt: string | null;
+  playerCount: number;
+}
+
+export interface GamePlayer {
+  id: string;
+  displayName: string;
+  seat: number;
+}
+
+export interface SettlementLine {
+  id: string;
+  fromPlayerId: string;
+  toPlayerId: string;
+  amount: number;
+  settled: boolean;
+}
+
+export interface GameDetail {
+  game: GameSummary & { groupId: string; groupName: string; rules: import('./rummy').RummyRules };
+  players: GamePlayer[];
+  events: import('./rummy').GameEvent[];
+  settlements: SettlementLine[];
+  myPlayerId: string | null;
+}

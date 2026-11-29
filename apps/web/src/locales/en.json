@@ -82,7 +82,16 @@
     "cannot_unclaim_self": "You can't undo your own name.",
     "cannot_unclaim_admin": "You can't undo another admin's name.",
     "last_member": "You're the only member, so you can't leave. Add someone first.",
-    "nothing_to_change": "Nothing to change."
+    "nothing_to_change": "Nothing to change.",
+    "game_finished": "This game has already ended.",
+    "invalid_points": "Check the points — each must be between 0 and the full count.",
+    "invalid_winner": "Pick who declared.",
+    "rejoin_not_allowed": "Rejoining isn't possible now (needs 3+ players still in).",
+    "no_free_games": "This group has used its free games. Group passes are coming soon.",
+    "player_count": "Pick the right number of players.",
+    "invalid_rules": "Check the house rules.",
+    "game_not_available": "That game isn't available yet.",
+    "invalid_variant": "Pick a game type."
   },
   "currency": {
     "USD": "US Dollar",
@@ -158,8 +167,11 @@
   },
   "play": {
     "start": "Start a game",
-    "comingSoon": "Scoring for {{game}} opens in the next update (stage 2).",
-    "pickGroup": "Pick a group above first, then start a game from its page."
+    "comingSoon": "Scoring for {{game}} comes in the next stage. Rummy is ready now!",
+    "pickGroup": "Pick a group above first, then start a game from its page.",
+    "inProgress": "In progress",
+    "open": "Open",
+    "history": "Past games"
   },
   "settings": {
     "open": "Group settings",
@@ -172,5 +184,82 @@
     "confirm": "Yes, leave",
     "explain": "Your name and past scores stay in the group as a guest. Your account and phone number are removed from it. You can rejoin with the invite.",
     "adminNote": "You're an admin. If nobody else is, the member who joined earliest becomes admin."
+  },
+  "variant": {
+    "points": "Points",
+    "pool": "Pool",
+    "deals": "Deals",
+    "null": ""
+  },
+  "variantHelp": {
+    "points": "Every round, each player's penalty points go to the round winner. Settle up at the end using the value of a point.",
+    "pool": "Penalty points add up; you're out at the pool limit. Last player in takes the pool of entries. Out players can rejoin (while 3+ are still in).",
+    "deals": "A fixed number of deals. Each deal's penalty points go to its winner; lowest total wins."
+  },
+  "newGame": {
+    "variant": "Game type",
+    "players": "Who's playing · {{n}} ({{min}}–{{max}})",
+    "seatHelp": "Tap in seating order. Need someone new? Add them on the group page.",
+    "rules": "House rules",
+    "potPreview": "Pool of entries: {{pot}} for {{n}} players (score only).",
+    "freeGames_one": "Starting uses 1 of your {{count}} free game left.",
+    "freeGames_other": "Starting uses 1 of your {{count}} free games.",
+    "running": "A {{game}} game is already running in this group.",
+    "joinIt": "Open that game",
+    "table2": "Start Table 2",
+    "start": "Start game"
+  },
+  "rules": {
+    "drop": "First drop",
+    "middleDrop": "Middle drop",
+    "fullCount": "Full count (max per round)",
+    "poolLimit": "Pool limit",
+    "entry": "Entry per player",
+    "allowRejoin": "Allow rejoin",
+    "pointValue": "Value of 1 point",
+    "deals": "Number of deals"
+  },
+  "round": {
+    "title": "Round {{n}}",
+    "whoDeclared": "Who declared? (winner gets 0)",
+    "drop": "Drop",
+    "middleDrop": "Mid",
+    "fullCount": "Full",
+    "pointsFor": "Points for {{name}}",
+    "help": "Enter each player's penalty points (0–{{max}}).",
+    "save": "Save round"
+  },
+  "board": {
+    "finished": "Finished",
+    "round": "Round {{n}}",
+    "pot": "pool {{pot}}",
+    "dealsOf": "deal {{n}} of {{total}}",
+    "saved": "✓ All rounds saved",
+    "unsynced_one": "{{count}} change waiting to save…",
+    "unsynced_other": "{{count}} changes waiting to save…",
+    "unsyncedOffline_one": "Offline — {{count}} change saved on this phone, will sync when back online",
+    "unsyncedOffline_other": "Offline — {{count}} changes saved on this phone, will sync when back online",
+    "winner": "Winner",
+    "out": "Out",
+    "totalFor": "Total for {{name}}",
+    "outAt": "Out at {{limit}}",
+    "toGo": "{{n}} to go · {{drops}} drops left",
+    "rejoined_one": "rejoined once",
+    "rejoined_other": "rejoined {{count}}×",
+    "rejoin": "Rejoin at {{score}} (+{{entry}} entry)",
+    "rounds": "Rounds",
+    "addRound": "Round",
+    "undo": "Undo last round",
+    "end": "End game",
+    "confirmEnd": "Yes, end now",
+    "endHelp": "Ending now settles up using the points so far.",
+    "endHelpPool": "Ending now shares the pool equally between players still in.",
+    "backToGroup": "Back to group"
+  },
+  "settle": {
+    "title": "Settle up (points)",
+    "nothing": "Everyone is even — nothing to settle.",
+    "help": "{{n}} lines settle everyone. Tick each one when it's done.",
+    "share": "Share result"
   }
 }
