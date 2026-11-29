@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "ShuffleTally",
+    "tagline": "Card night scorebook"
+  },
+  "welcome": {
+    "heading": "Which game are you scoring tonight?",
+    "comingSoon": "Coming soon"
+  },
+  "games": {
+    "rummy13": "13-Card Rummy",
+    "rummy7": "7-Card Rummy",
+    "poker": "Poker",
+    "blackjack": "Blackjack",
+    "spades": "Spades"
+  },
+  "status": {
+    "checking": "Checking server…",
+    "server": "Server",
+    "database": "Database",
+    "ok": "OK",
+    "down": "Not connected"
+  },
+  "legal": {
+    "noMoney": "For fun scorekeeping only — no real money handled."
+  }
+}

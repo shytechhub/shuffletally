@@ -1,5 +1,7 @@
 # ShuffleTally — Replit Setup Spec (Stage 0 scaffold)
 
+> **Status: done.** The scaffold was built and tested by Claude and is in this repo. Replit only *runs* the app (see README). Kept for reference.
+
 ShuffleTally – Card Night Scorebook: a responsive, mobile-first web app (later wrapped for iOS/Android with Capacitor) for keeping score at card nights (13-card Rummy, 7-card Rummy, Poker, Blackjack, Spades).
 **It is a SCOREBOOK ONLY — no real money, no payments, no betting.**
 

@@ -1,5 +1,23 @@
+modules = ["nodejs-22", "postgresql-16"]
+run = "bash scripts/replit-start.sh dev"
+
 [nix]
 channel = "stable-25_05"
 
 [agent]
 expertMode = true
+
+# Dev: the web app (Vite) is the public page; the API runs on 3001 behind Vite's /api proxy.
+[[ports]]
+localPort = 5173
+externalPort = 80
+
+[[ports]]
+localPort = 3001
+externalPort = 3001
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["npm", "run", "build"]
+# In production the server serves the built web app on the public port.
+run = ["sh", "-c", "npm run db:migrate && PORT=5173 NODE_ENV=production npm start"]

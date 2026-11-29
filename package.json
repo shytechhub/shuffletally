@@ -1,0 +1,23 @@
+{
+  "name": "shuffletally",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ShuffleTally – Card Night Scorebook",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "concurrently -n server,web -c yellow,green \"npm run dev -w @shuffletally/server\" \"npm run dev -w @shuffletally/web\"",
+    "build": "npm run build -w @shuffletally/web && npm run build -w @shuffletally/server",
+    "start": "npm run start -w @shuffletally/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @shuffletally/server",
+    "db:migrate": "npm run db:migrate -w @shuffletally/server",
+    "db:seed": "npm run db:seed -w @shuffletally/server",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3"
+  }
+}

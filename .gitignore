@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.replit-state/
+.restart
+.cache/
+.local/
+.upm/
+.agents/
+*.log
+.DS_Store

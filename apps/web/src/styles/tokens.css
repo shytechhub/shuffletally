@@ -1,0 +1,33 @@
+/* ShuffleTally design tokens — see docs (09-themes). Dark is the default. */
+:root {
+  --bg: #0e2a20;
+  --surface: #163a2d;
+  --raised: #24533f;
+  --border: #2c5443;
+  --accent: #f2c14e;
+  --on-accent: #1b1a14;
+  --text: #f4f1e8;
+  --muted: #b9c7be;
+  --up: #6fe3a0;
+  --down: #ff8a6b;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --radius: 16px;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f6f3ea;
+    --surface: #ffffff;
+    --raised: #e7e1d0;
+    --border: #ddd6c3;
+    --accent: #b8860b;
+    --on-accent: #ffffff;
+    --text: #14231c;
+    --muted: #4f5e55;
+    --up: #1e8a55;
+    --down: #c2452d;
+    color-scheme: light;
+  }
+}
