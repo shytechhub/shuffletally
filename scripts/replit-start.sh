@@ -76,11 +76,29 @@ pull_latest() {
   fi
 
   local updated=1
-  if git merge --ff-only --quiet FETCH_HEAD; then
+  if git merge --ff-only --quiet FETCH_HEAD 2>/dev/null; then
     log "updated ${local_sha:0:7} -> ${remote_sha:0:7}"
     updated=0
   else
-    log "cannot fast-forward (branches diverged) — keeping current code"
+    # Diverged. Replit's "Published your App" commits only touch .replit (or nothing):
+    # replay them on top of the new code and send them back to GitHub. Anything else: leave it.
+    local local_files
+    local_files="$(git diff --name-only FETCH_HEAD...HEAD)"
+    if [[ -z "$local_files" || "$local_files" == ".replit" ]]; then
+      if git -c user.name="Replit" -c user.email="replit@localhost" rebase --quiet FETCH_HEAD >/dev/null 2>&1; then
+        log "updated to ${remote_sha:0:7} (kept Replit's own commits on top)"
+        updated=0
+        git_auth push --quiet origin "HEAD:$BRANCH" >/dev/null 2>&1 \
+          && log "sent Replit's commits back to GitHub" \
+          || log "could not push Replit's commits (fine — will retry next time)"
+      else
+        git rebase --abort >/dev/null 2>&1
+        log "could not combine with Replit's .replit commit — keeping current code. Run: git pull --rebase origin $BRANCH"
+      fi
+    else
+      log "local commits change other files ($(tr '\n' ' ' <<<"$local_files")) — NOT updating."
+      log "Push them first or ask Claude. (git log origin/$BRANCH..HEAD)"
+    fi
   fi
 
   if (( replit_stashed )); then
