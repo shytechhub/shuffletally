@@ -7,9 +7,14 @@ import { activeEvents, intIn, type AnyEvent, type BaseState, type Engine } from 
  * chip value is entered. Net = cash-out − bought in. If the chips counted don't match
  * what was bought in (miscount), the difference is shared equally and shown.
  */
+export const POKER_STYLES = ['holdem', 'omaha', 'draw', 'stud', 'dealers'] as const;
+export type PokerStyle = (typeof POKER_STYLES)[number];
+
 export interface PokerRules {
   game: 'poker';
   variant: 'cash';
+  /** Which poker the table plays (label only — scoring is the same). */
+  style: PokerStyle;
   /** Default buy-in / rebuy amount, minor units. */
   buyIn: number;
   allowRebuy: boolean;
@@ -28,6 +33,7 @@ export interface PokerRules {
 }
 
 export const POKER_DEFAULTS: Omit<PokerRules, 'game' | 'variant'> = {
+  style: 'holdem',
   buyIn: 2000,
   allowRebuy: true,
   maxRebuys: 0,
@@ -77,6 +83,7 @@ export const poker: Engine<PokerRules, PokerState> = {
     return {
       game: 'poker',
       variant: 'cash',
+      style: POKER_STYLES.includes(r.style as PokerStyle) ? (r.style as PokerStyle) : 'holdem',
       buyIn,
       allowRebuy: r.allowRebuy !== false,
       maxRebuys,

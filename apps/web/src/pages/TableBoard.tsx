@@ -170,7 +170,12 @@ export function TableBoard(props: BoardProps) {
         </div>
         <p className="muted">
           {game.groupName} · {game.tableLabel} ·{' '}
-          {finished ? t('board.finished') : t(`table.subtitle.${gameType}`, { n: count + 1 })}
+          {finished
+            ? t('board.finished')
+            : t(`table.subtitle.${gameType}`, {
+                n: count + 1,
+                style: t(`pokerStyle.${pr.style ?? 'holdem'}`),
+              })}
         </p>
         <p className={`sync${queued.length ? ' waiting' : ''}`} role="status">
           {queued.length
@@ -643,28 +648,27 @@ function PokerSummary({
           <span className="stat-label">{t('table.statPlaying')}</span>
         </div>
       </div>
-      {(rules.blinds || rules.rebuyUntil || rules.maxRebuys > 0 || rules.chipsPerBuyIn > 0) && (
-        <p className="small house-line">
-          {[
-            rules.blinds && t('table.blinds', { blinds: rules.blinds }),
-            rules.chipsPerBuyIn > 0 &&
-              t('table.chipsPer', {
-                chips: rules.chipsPerBuyIn.toLocaleString(),
-                amount: formatAmount(rules.buyIn, cur),
-              }),
-            rules.allowRebuy &&
-              rules.maxRebuys > 0 &&
-              t('table.maxRebuysShort', { count: rules.maxRebuys }),
-            rules.allowRebuy &&
-              rules.rebuyUntil &&
-              t(closed ? 'table.rebuysClosed' : 'table.rebuysUntil', {
-                time: fmtHHMM(rules.rebuyUntil),
-              }),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-      )}
+      <p className="small house-line">
+        {[
+          t(`pokerStyle.${rules.style ?? 'holdem'}`),
+          rules.blinds && t('table.blinds', { blinds: rules.blinds }),
+          rules.chipsPerBuyIn > 0 &&
+            t('table.chipsPer', {
+              chips: rules.chipsPerBuyIn.toLocaleString(),
+              amount: formatAmount(rules.buyIn, cur),
+            }),
+          rules.allowRebuy &&
+            rules.maxRebuys > 0 &&
+            t('table.maxRebuysShort', { count: rules.maxRebuys }),
+          rules.allowRebuy &&
+            rules.rebuyUntil &&
+            t(closed ? 'table.rebuysClosed' : 'table.rebuysUntil', {
+              time: fmtHHMM(rules.rebuyUntil),
+            }),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
       {rules.notes && <p className="small house-notes">“{rules.notes}”</p>}
       <p className="fine">{t('table.pokerHint')}</p>
     </>

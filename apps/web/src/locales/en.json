@@ -214,7 +214,7 @@
     "points": "Every round, each player's penalty points go to the round winner. Settle up at the end using the value of a point.",
     "pool": "Penalty points add up; you're out at the pool limit. Last player in takes the pool of entries. Out players can rejoin (while 3+ are still in).",
     "deals": "A fixed number of deals. Each deal's penalty points go to its winner; lowest total wins.",
-    "cash": "Everyone buys in with chips. Rebuys add to what you put in; at the end, enter the chips each player has left.",
+    "cash": "Any kind of poker — the app tracks buy-ins, rebuys and final chips. Pick which one your table plays below.",
     "bank": "One player is the bank. Enter each hand: win, lose, push or blackjack. The bank scores the opposite of every player.",
     "partners": "Four players, two teams sitting opposite each other. Bid, then count tricks. First team to the target wins."
   },
@@ -273,7 +273,8 @@
     "miscount_split": "Share the difference",
     "miscount_recount": "Recount before ending",
     "notes": "House notes",
-    "notesPlaceholder": "e.g. Dealer’s choice after midnight"
+    "notesPlaceholder": "e.g. Dealer’s choice after midnight",
+    "pokerStyle": "Which poker?"
   },
   "round": {
     "title": "Round {{n}}",
@@ -373,7 +374,7 @@
       "spades_other": "{{count}} hands"
     },
     "subtitle": {
-      "poker": "Cash game",
+      "poker": "{{style}} · Cash game",
       "blackjack": "Hand {{n}}",
       "spades": "Hand {{n}}"
     },
@@ -543,6 +544,18 @@
             ]
           },
           {
+            "h": "Other kinds of poker",
+            "items": [
+              "Poker is a family of games. Texas Hold’em is the most played; the hand rankings are the same in all of these.",
+              "Omaha: four private cards and five shared. You must use exactly two of yours and three from the table — a flush needs two of your own cards in that suit.",
+              "Five-Card Draw: no shared cards. Everyone gets five, can swap some once, then shows down.",
+              "Seven-Card Stud: no shared cards. You get seven one at a time, some face up for all to see; best five of your seven.",
+              "Dealer’s choice: whoever deals picks the game for that hand.",
+              "Lowball games like Razz (lowest hand wins) turn the rankings upside down — check before you play.",
+              "Whichever you play, ShuffleTally keeps score the same way: buy-ins in, final chips out."
+            ]
+          },
+          {
             "h": "How ShuffleTally keeps score",
             "items": [
               "Everyone starts with one buy-in of chips. Rebuys are added on the player’s row.",
@@ -681,5 +694,12 @@
     "emerald": "Emerald",
     "amethyst": "Amethyst",
     "silver": "Silver"
+  },
+  "pokerStyle": {
+    "holdem": "Texas Hold’em",
+    "omaha": "Omaha",
+    "draw": "Five-Card Draw",
+    "stud": "Seven-Card Stud",
+    "dealers": "Dealer’s choice"
   }
 }

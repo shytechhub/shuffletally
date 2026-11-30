@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   ENGINES,
+  POKER_STYLES,
   teamsOf,
   type BlackjackRules,
   type GameType,
@@ -404,6 +405,23 @@ function PokerRulesForm({
   const more = opened || hasExtras;
   return (
     <>
+      <div className="rule-row stacked">
+        <span>{t('rules.pokerStyle')}</span>
+        <span className="chips wrap" role="radiogroup" aria-label={t('rules.pokerStyle')}>
+          {POKER_STYLES.map((x) => (
+            <button
+              key={x}
+              type="button"
+              role="radio"
+              aria-checked={(rules.style ?? 'holdem') === x}
+              className={`chip small${(rules.style ?? 'holdem') === x ? ' on' : ''}`}
+              onClick={() => patch({ style: x })}
+            >
+              {t(`pokerStyle.${x}`)}
+            </button>
+          ))}
+        </span>
+      </div>
       <Money
         label={t('rules.buyIn')}
         value={rules.buyIn}

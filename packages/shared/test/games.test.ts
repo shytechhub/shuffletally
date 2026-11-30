@@ -207,5 +207,14 @@ test('poker house rules: rebuy limit, recount before ending', () => {
   assert.equal(poker.canEnd!(r, P2, off), 'count_off');
   assert.equal(poker.canEnd!({ ...r, miscount: 'split' }, P2, off), null);
   assert.equal(poker.sanitize({ rebuyUntil: '25:00' }, 'cash', P2), null);
-  assert.equal(poker.sanitize({ rebuyUntil: '23:30', notes: 'No string bets' }, 'cash', P2)?.notes, 'No string bets');
+  assert.equal(
+    poker.sanitize({ rebuyUntil: '23:30', notes: 'No string bets' }, 'cash', P2)?.notes,
+    'No string bets',
+  );
+});
+
+test('poker style: defaults to holdem, keeps a known style, rejects others', () => {
+  assert.equal(poker.sanitize({}, 'cash', ['a', 'b'])?.style, 'holdem');
+  assert.equal(poker.sanitize({ style: 'omaha' }, 'cash', ['a', 'b'])?.style, 'omaha');
+  assert.equal(poker.sanitize({ style: 'strip' }, 'cash', ['a', 'b'])?.style, 'holdem');
 });
