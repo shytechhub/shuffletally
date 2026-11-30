@@ -53,7 +53,7 @@ export function RuleBook({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           </ul>
         </section>
       ))}
-      <Footer />
+      <Footer game={current} />
     </main>
   );
 }

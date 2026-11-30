@@ -555,7 +555,7 @@ export function TableBoard(props: BoardProps) {
           }}
         />
       )}
-      <Footer />
+      <Footer game={gameType} />
     </main>
   );
 }

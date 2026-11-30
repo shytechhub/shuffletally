@@ -304,7 +304,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
           {busy ? t('common.wait') : t('newGame.start')}
         </button>
       </form>
-      <Footer />
+      <Footer game={game} />
     </main>
   );
 }

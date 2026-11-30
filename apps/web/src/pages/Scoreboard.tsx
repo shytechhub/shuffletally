@@ -582,7 +582,7 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
           }}
         />
       )}
-      <Footer />
+      <Footer game={game.gameType} />
     </main>
   );
 }

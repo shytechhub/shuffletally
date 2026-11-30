@@ -277,7 +277,7 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           {busy ? t('common.wait') : t('newGame.start')}
         </button>
       </form>
-      <Footer />
+      <Footer game={game} />
     </main>
   );
 }
