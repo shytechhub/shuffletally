@@ -17,7 +17,7 @@ ShuffleTally – Card Night Scorebook: a responsive, mobile-first web app (insta
 | 07-admin-tools | group admin + owner admin site |
 | 08-name-notifications-backup-onboarding-i18n-games | name, notifications, sync, welcome screen, i18n, games list |
 | 09-themes | colour tokens & fonts |
-Design canvas: "ShuffleTally – App Screens" (claude.ai artifact).
+Design canvas: "ShuffleTally – App Screens" (claude.ai artifact). Game-page UI rules: [`UI-PATTERNS.md`](UI-PATTERNS.md).
 
 ## 2. Stack
 - **Web**: React + Vite + TypeScript, PWA; i18next (all strings in locale files); CSS-variable theme tokens.
