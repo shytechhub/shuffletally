@@ -75,6 +75,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
       {group && (
         <>
           <header>
+            <p className="section-title eyebrow">{t('groups.info')}</p>
             <div className="title-row">
               <h2 className="heading">{group.name}</h2>
               {isAdmin && (
@@ -95,7 +96,9 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
           </header>
 
           <section className="stack">
-            <h3 className="section-title">{t('play.start')}</h3>
+            <h3 className="section-title">
+              {live.length ? t('play.joinOrStart') : t('play.start')}
+            </h3>
             {live.map((g) => (
               <Link key={g.id} to={`/games/${g.id}`} className="card live-banner">
                 <span className="live-dot" aria-hidden="true" />
@@ -110,7 +113,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                   </span>
                 </span>
                 <span className="badge">
-                  {t(g.status === 'paused' ? 'board.resume' : 'play.open')}
+                  {t(g.status === 'paused' ? 'board.resume' : 'play.join')}
                 </span>
               </Link>
             ))}

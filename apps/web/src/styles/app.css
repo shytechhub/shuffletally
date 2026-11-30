@@ -1516,3 +1516,9 @@ a.group-card:hover {
     animation: none;
   }
 }
+.title-row {
+  justify-content: space-between;
+}
+.eyebrow {
+  margin: 0 0 0.1rem;
+}
