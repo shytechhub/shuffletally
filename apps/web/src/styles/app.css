@@ -882,3 +882,15 @@ a.group-card:hover {
   width: 100%;
   margin-top: 2px;
 }
+
+/* Dropped players / chosen penalty presets: outlined + soft tint, never solid gold */
+.chip.dropped {
+  color: var(--down);
+  border: 1.5px solid var(--down);
+  background: color-mix(in srgb, var(--down) 12%, transparent);
+}
+.presets .chip.on {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+}

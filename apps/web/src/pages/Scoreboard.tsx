@@ -264,7 +264,7 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
                     <button
                       key={p.id}
                       type="button"
-                      className={`chip small${draft[p.id] ? ' on' : ''}`}
+                      className={`chip small${draft[p.id] ? ' dropped' : ''}`}
                       aria-expanded={dropFor === p.id}
                       onClick={() => setDropFor(dropFor === p.id ? null : p.id)}
                     >
