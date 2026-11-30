@@ -1053,3 +1053,47 @@ a.group-card:hover {
 .row.tight {
   gap: 0.25rem;
 }
+.card-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card-toggle:disabled {
+  cursor: default;
+}
+.card-toggle .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.card-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.chev {
+  font-size: 1.4rem;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.chev.open {
+  transform: rotate(90deg);
+}
+.card-actions {
+  flex-wrap: wrap;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.card-actions .history-link {
+  flex-basis: 100%;
+  text-align: left;
+  padding-left: 0;
+}

@@ -66,6 +66,8 @@ export function TableBoard(props: BoardProps) {
   >(null);
   /** Player the poker rebuy / cash-out sheet is for. */
   const [pokerFor, setPokerFor] = useState<string | null>(null);
+  /** Poker: the one player whose actions are showing. */
+  const [openPlayer, setOpenPlayer] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'undo' | 'end' | null>(null);
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
@@ -289,6 +291,8 @@ export function TableBoard(props: BoardProps) {
                 setPokerFor(p.id);
                 setSheet('history');
               }}
+              open={openPlayer === p.id}
+              onToggle={() => setOpenPlayer(openPlayer === p.id ? null : p.id)}
             />
           ) : (
             <div
@@ -598,6 +602,8 @@ function PokerCard({
   onOtherAmount,
   onCashOut,
   onHistory,
+  open,
+  onToggle,
 }: {
   name: string;
   isMe: boolean;
@@ -613,6 +619,8 @@ function PokerCard({
   onOtherAmount: () => void;
   onCashOut: () => void;
   onHistory: () => void;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const { t } = useTranslation();
   const out = state.cashOut[pid];
@@ -623,11 +631,29 @@ function PokerCard({
     <div
       className={`card player-card poker${left && finalNet === null ? ' left' : ''}${winner ? ' winner' : ''}`}
     >
-      <div className="row">
-        <span>
-          <strong>{name}</strong>
-          {isMe && <span className="muted small"> · {t('groups.you')}</span>}
-          {left && finalNet === null && <span className="badge out"> {t('table.left')}</span>}
+      <button
+        type="button"
+        className="card-toggle"
+        aria-expanded={open}
+        disabled={locked}
+        onClick={onToggle}
+      >
+        <span className="grow">
+          <span className="name-line">
+            <strong>{name}</strong>
+            {isMe && <span className="muted small"> · {t('groups.you')}</span>}
+            {left && finalNet === null && <span className="badge out"> {t('table.left')}</span>}
+          </span>
+          <span className="small muted sub-line">
+            {left
+              ? leftAt && finalNet === null
+                ? t('table.leftAt', { time: timeOfDay(leftAt), amount: formatAmount(out, cur) })
+                : t('table.cashedOut', { amount: formatAmount(out, cur) })
+              : t('table.inFor', {
+                  amount: formatAmount(state.boughtIn[pid], cur),
+                  count: state.buyIns[pid],
+                })}
+          </span>
         </span>
         {shown === null ? (
           <span className="total">{formatAmount(state.boughtIn[pid], cur)}</span>
@@ -636,29 +662,13 @@ function PokerCard({
             {signed(shown, cur)}
           </span>
         )}
-      </div>
-      <div className="row small muted">
-        <button
-          type="button"
-          className="linkish"
-          aria-label={t('table.historyFor', { name })}
-          onClick={onHistory}
-        >
-          {t('table.inFor', {
-            amount: formatAmount(state.boughtIn[pid], cur),
-            count: state.buyIns[pid],
-          })}{' '}
-          ›
-        </button>
-        <span>
-          {left
-            ? leftAt && finalNet === null
-              ? t('table.leftAt', { time: timeOfDay(leftAt), amount: formatAmount(out, cur) })
-              : t('table.cashedOut', { amount: formatAmount(out, cur) })
-            : t('table.stillPlaying')}
-        </span>
-      </div>
-      {!locked && (
+        {!locked && (
+          <span className={`chev${open ? ' open' : ''}`} aria-hidden="true">
+            ›
+          </span>
+        )}
+      </button>
+      {!locked && open && (
         <div className="card-actions">
           {left ? (
             <>
@@ -698,6 +708,9 @@ function PokerCard({
               </button>
             </>
           )}
+          <button className="btn small link history-link" type="button" onClick={onHistory}>
+            {t('table.seeEntries')}
+          </button>
         </div>
       )}
     </div>
