@@ -1108,3 +1108,213 @@ a.group-card:hover {
 .card-actions .btn.small.link {
   padding: 0.35rem 0.45rem;
 }
+
+/* ---------- Rule book & poker hands ---------- */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+.footer-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+.back-btn {
+  align-self: flex-start;
+  padding-left: 0;
+}
+.small-heading {
+  font-size: 1.25rem;
+  margin-top: 0.5rem;
+}
+.hands {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.hand-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.hand-rank {
+  flex: 0 0 auto;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.hand-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.hand-odds {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hand-cards {
+  display: flex;
+  gap: 0.35rem;
+}
+.pcard {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.7rem;
+  height: 3.8rem;
+  border-radius: 6px;
+  background: #fbf8f1;
+  color: #1b1b1b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.pcard.red {
+  color: #c8352b;
+}
+.pcard-rank {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.pcard-suit {
+  position: absolute;
+  bottom: 2px;
+  right: 5px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.pcard.kicker {
+  opacity: 0.38;
+}
+.pcard.mini {
+  display: inline-block;
+  width: 0.8rem;
+  height: 1.1rem;
+  vertical-align: -0.2rem;
+  margin: 0 0.25rem 0 0.6rem;
+}
+.legend .pcard.mini:first-child {
+  margin-left: 0;
+}
+.tips {
+  margin: 0;
+  padding: 0.9rem 1rem 0.9rem 2rem;
+  display: grid;
+  gap: 0.5rem;
+  line-height: 1.45;
+}
+.which {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.which td {
+  padding: 0.45rem 0.3rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.which tr:last-child td {
+  border-bottom: 0;
+}
+.rules-link {
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (min-width: 420px) {
+  .pcard {
+    width: 3.1rem;
+    height: 4.3rem;
+  }
+}
+.house-line {
+  color: var(--text);
+}
+.house-notes {
+  font-style: italic;
+  color: var(--muted);
+}
+.check-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.check-row input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--accent);
+}
+.rule-row.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.notes-input {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem;
+  font: inherit;
+  resize: vertical;
+}
+.num.wide {
+  width: 7rem;
+}
+.num.time {
+  width: 7.5rem;
+}
+.fine.block {
+  display: block;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 0.5rem;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.stat + .stat {
+  border-left: 1px solid var(--border);
+  padding-left: 0.75rem;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.stat:first-child .stat-value {
+  color: var(--accent);
+}
+.stat-of {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.stat-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.house-line {
+  font-size: 1rem;
+  font-weight: 600;
+}

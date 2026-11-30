@@ -193,3 +193,19 @@ test('poker: cashing out, coming back and cashing out again keeps both cash-outs
   assert.equal(s.nets.a, -500);
   assert.equal(s.nets.b, 500);
 });
+
+test('poker house rules: rebuy limit, recount before ending', () => {
+  const r = { ...poker.defaults('cash'), maxRebuys: 1, miscount: 'recount' as const };
+  const P2 = ['a', 'b'];
+  const one = poker.compute(r, P2, [ev('buyin', { playerId: 'a', amount: 2000 })]);
+  assert.equal(poker.validate(r, P2, one, 'buyin', { playerId: 'a', amount: 2000 }), 'rebuy_limit');
+  assert.equal(poker.validate(r, P2, one, 'buyin', { playerId: 'b', amount: 2000 }), null);
+  const off = poker.compute(r, P2, [
+    ev('cashout', { playerId: 'a', amount: 1000 }),
+    ev('cashout', { playerId: 'b', amount: 2000 }),
+  ]);
+  assert.equal(poker.canEnd!(r, P2, off), 'count_off');
+  assert.equal(poker.canEnd!({ ...r, miscount: 'split' }, P2, off), null);
+  assert.equal(poker.sanitize({ rebuyUntil: '25:00' }, 'cash', P2), null);
+  assert.equal(poker.sanitize({ rebuyUntil: '23:30', notes: 'No string bets' }, 'cash', P2)?.notes, 'No string bets');
+});

@@ -38,6 +38,12 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
   const limits = engine.players;
   const variant = engine.variants[0];
   const [rules, setRules] = useState<Rules>(() => engine.defaults(variant));
+  const [saveDefaults, setSaveDefaults] = useState(true);
+  // Pre-fill from the group's saved house rules once the group loads.
+  const saved = data?.group.houseRules?.[game];
+  useEffect(() => {
+    if (saved) setRules((r) => ({ ...r, ...saved, game, variant }) as Rules);
+  }, [saved, game, variant]);
   const [seats, setSeats] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +79,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
         playerIds: seats,
         rules,
         newTable,
+        saveDefaults,
       });
       navigate(`/games/${res.game.id}`, { replace: true });
     } catch (err) {
@@ -91,7 +98,12 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
     <main className="page">
       <TopBar me={me} onSignOut={onSignOut} back={`/groups/${id}`} />
       <form className="stack" onSubmit={start}>
-        <h2 className="heading">{t(`games.${game}`)}</h2>
+        <div className="row">
+          <h2 className="heading">{t(`games.${game}`)}</h2>
+          <Link className="rules-link" to={`/rules/${game}`}>
+            ⓘ {t('rulebook.open')}
+          </Link>
+        </div>
         <p className="muted">
           {group.name} · {t(`variant.${variant}`)}
         </p>
@@ -138,19 +150,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
         <h3 className="section-title">{t('newGame.rules')}</h3>
         <div className="card rules">
           {game === 'poker' && (
-            <>
-              <Money
-                label={t('rules.buyIn')}
-                value={(rules as PokerRules).buyIn}
-                cur={cur}
-                onChange={(v) => patch({ buyIn: v })}
-              />
-              <Switch
-                label={t('rules.allowRebuy')}
-                on={(rules as PokerRules).allowRebuy}
-                onChange={(v) => patch({ allowRebuy: v })}
-              />
-            </>
+            <PokerRulesForm rules={rules as PokerRules} cur={cur} patch={patch} />
           )}
           {game === 'blackjack' && (
             <>
@@ -244,6 +244,14 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
           )}
         </div>
 
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={saveDefaults}
+            onChange={(e) => setSaveDefaults(e.target.checked)}
+          />
+          <span>{t('newGame.saveDefaults')}</span>
+        </label>
         <p className="fine">{t('newGame.freeGames', { count: group.freeGamesLeft })}</p>
         {running && (
           <div className="notice">
@@ -341,5 +349,151 @@ function Switch({
         onChange={(e) => onChange(e.target.checked)}
       />
     </label>
+  );
+}
+
+function PokerRulesForm({
+  rules,
+  cur,
+  patch,
+}: {
+  rules: PokerRules;
+  cur: GroupDetail['currency'];
+  patch: (p: Partial<PokerRules>) => void;
+}) {
+  const { t } = useTranslation();
+  const hasExtras = Boolean(
+    rules.maxRebuys ||
+    rules.rebuyUntil ||
+    rules.chipsPerBuyIn ||
+    rules.blinds ||
+    rules.notes ||
+    rules.miscount === 'recount',
+  );
+  const [opened, setMore] = useState(false);
+  const more = opened || hasExtras;
+  return (
+    <>
+      <Money
+        label={t('rules.buyIn')}
+        value={rules.buyIn}
+        cur={cur}
+        onChange={(v) => patch({ buyIn: v })}
+      />
+      <Switch
+        label={t('rules.allowRebuy')}
+        on={rules.allowRebuy}
+        onChange={(v) => patch({ allowRebuy: v })}
+      />
+      {!more && (
+        <button className="btn link" type="button" onClick={() => setMore(true)}>
+          {t('rules.moreHouseRules')}
+        </button>
+      )}
+      {more && (
+        <>
+          {rules.allowRebuy && (
+            <>
+              <label className="rule-row">
+                <span>
+                  {t('rules.maxRebuys')}
+                  <span className="fine block">{t('rules.maxRebuysHelp')}</span>
+                </span>
+                <input
+                  className="num"
+                  inputMode="numeric"
+                  value={rules.maxRebuys || ''}
+                  placeholder="∞"
+                  onChange={(e) =>
+                    patch({
+                      maxRebuys: Math.max(0, Math.min(50, Math.round(Number(e.target.value) || 0))),
+                    })
+                  }
+                />
+              </label>
+              <label className="rule-row">
+                <span>{t('rules.rebuyUntil')}</span>
+                <span className="row tight">
+                  <input
+                    type="time"
+                    className="num time"
+                    value={rules.rebuyUntil ?? ''}
+                    onChange={(e) => patch({ rebuyUntil: e.target.value || null })}
+                  />
+                  {rules.rebuyUntil && (
+                    <button
+                      className="btn small link"
+                      type="button"
+                      onClick={() => patch({ rebuyUntil: null })}
+                    >
+                      {t('rules.clear')}
+                    </button>
+                  )}
+                </span>
+              </label>
+            </>
+          )}
+          <label className="rule-row">
+            <span>
+              {t('rules.chipsPerBuyIn')}
+              <span className="fine block">{t('rules.chipsPerBuyInHelp')}</span>
+            </span>
+            <input
+              className="num"
+              inputMode="numeric"
+              value={rules.chipsPerBuyIn || ''}
+              placeholder="—"
+              onChange={(e) =>
+                patch({ chipsPerBuyIn: Math.max(0, Math.round(Number(e.target.value) || 0)) })
+              }
+            />
+          </label>
+          {rules.chipsPerBuyIn > 0 && (
+            <p className="small muted">
+              {t('rules.chipsPreview', {
+                chips: rules.chipsPerBuyIn.toLocaleString(),
+                amount: formatAmount(rules.buyIn, cur),
+              })}
+            </p>
+          )}
+          <label className="rule-row">
+            <span>{t('rules.blinds')}</span>
+            <input
+              className="num wide"
+              maxLength={20}
+              placeholder="10/20"
+              value={rules.blinds}
+              onChange={(e) => patch({ blinds: e.target.value })}
+            />
+          </label>
+          <div className="rule-row stacked">
+            <span>{t('rules.miscount')}</span>
+            <span className="chips wrap">
+              {(['split', 'recount'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`chip small${rules.miscount === m ? ' on' : ''}`}
+                  onClick={() => patch({ miscount: m })}
+                >
+                  {t(`rules.miscount_${m}`)}
+                </button>
+              ))}
+            </span>
+          </div>
+          <label className="rule-row stacked">
+            <span>{t('rules.notes')}</span>
+            <textarea
+              className="notes-input"
+              maxLength={300}
+              rows={3}
+              placeholder={t('rules.notesPlaceholder')}
+              value={rules.notes}
+              onChange={(e) => patch({ notes: e.target.value })}
+            />
+          </label>
+        </>
+      )}
+    </>
   );
 }

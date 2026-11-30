@@ -94,13 +94,15 @@
     "game_not_available": "That game isn't available yet.",
     "invalid_variant": "Pick a game type.",
     "game_paused": "This game is paused. Resume it to add scores.",
-    "cashout_missing": "Everyone needs a cash-out amount before the game can end.",
+    "cashout_missing": "Enter final chips for everyone still playing before the game can end.",
     "rebuy_not_allowed": "Rebuys are off for this game.",
     "tricks_must_total_13": "Tricks must add up to 13.",
     "missing_result": "Pick a result for every player.",
     "invalid_outcome": "That result isn’t allowed in this game.",
     "invalid_amount": "Check the amount.",
-    "invalid_player": "That player isn’t in this game."
+    "invalid_player": "That player isn’t in this game.",
+    "count_off": "The chip count doesn’t match what was bought in. Your house rules ask for a recount — fix the final chips, then end the game.",
+    "rebuy_limit": "This player has used all their rebuys."
   },
   "currency": {
     "USD": "US Dollar",
@@ -208,8 +210,8 @@
     "points": "Every round, each player's penalty points go to the round winner. Settle up at the end using the value of a point.",
     "pool": "Penalty points add up; you're out at the pool limit. Last player in takes the pool of entries. Out players can rejoin (while 3+ are still in).",
     "deals": "A fixed number of deals. Each deal's penalty points go to its winner; lowest total wins.",
-    "cash": "Everyone buys in with play money. Rebuys add to what you put in; at the end, enter the chips each player has left.",
-    "bank": "One player is the bank. Enter each hand: win, lose, push or blackjack. The bank takes the other side of every bet.",
+    "cash": "Everyone buys in with chips. Rebuys add to what you put in; at the end, enter the chips each player has left.",
+    "bank": "One player is the bank. Enter each hand: win, lose, push or blackjack. The bank scores the opposite of every player.",
     "partners": "Four players, two teams sitting opposite each other. Bid, then count tricks. First team to the target wins."
   },
   "newGame": {
@@ -227,7 +229,8 @@
     "paused": "A paused {{game}} game exists in this group — resume it, or start a new table.",
     "playersExact": "Who's playing · {{n}} of {{count}}",
     "spadesSeats": "Tap in seating order around the table. Seats 1 & 3 are Team A, seats 2 & 4 are Team B.",
-    "spadesPreview": "A 100-point win is worth {{amount}} (score only)."
+    "spadesPreview": "A 100-point win is worth {{amount}} (score only).",
+    "saveDefaults": "Save as this group’s house rules"
   },
   "rules": {
     "drop": "First drop",
@@ -241,13 +244,28 @@
     "buyIn": "Buy-in",
     "allowRebuy": "Allow rebuys",
     "bank": "Bank",
-    "bet": "Usual bet",
-    "blackjackPays": "Blackjack pays",
+    "bet": "Points per hand",
+    "blackjackPays": "Blackjack scores",
     "allowSurrender": "Allow surrender",
     "target": "Play to",
     "nilBonus": "Nil bonus",
     "bagLimit": "Bags before penalty",
-    "bagPenalty": "Bag penalty"
+    "bagPenalty": "Bag penalty",
+    "pointsPerHand": "Points per hand",
+    "moreHouseRules": "+ More house rules (limits, chips, blinds, notes)",
+    "maxRebuys": "Most rebuys per player",
+    "maxRebuysHelp": "Leave empty for no limit.",
+    "rebuyUntil": "Rebuys close at",
+    "clear": "Clear",
+    "chipsPerBuyIn": "Chips per buy-in",
+    "chipsPerBuyInHelp": "Count final chips instead of money. Leave empty to count in money.",
+    "chipsPreview": "{{chips}} chips = {{amount}}",
+    "blinds": "Blinds (reminder)",
+    "miscount": "If the chip count is off",
+    "miscount_split": "Share the difference",
+    "miscount_recount": "Recount before ending",
+    "notes": "House notes",
+    "notesPlaceholder": "e.g. Dealer’s choice after midnight"
   },
   "round": {
     "title": "Round {{n}}",
@@ -376,51 +394,66 @@
     "whoRebuys": "Who is buying back in?",
     "amount": "Amount",
     "saveRebuy": "Save rebuy",
-    "cashOut": "Cash out",
+    "cashOut": "Leave table",
     "cashOutHelp": "Enter the chips each player still at the table finished with.",
     "in": "in {{amount}}",
     "chipsFor": "Chips for {{name}}",
     "bankCheck": "Counted {{counted}} of {{inPlay}}.",
     "bankOff": "The difference is shared equally when the game ends.",
-    "saveCashOut": "Save cash-outs",
-    "cashOutFirst": "Enter cash-outs",
+    "saveCashOut": "Save final chips",
+    "cashOutFirst": "Enter final chips",
     "buyIns_one": "{{count}} buy-in",
     "buyIns_other": "{{count}} buy-ins",
     "stillPlaying": "Still playing",
-    "cashedOut": "Cashed out {{amount}}",
-    "bjHelp": "Pick a result for each player. The bank wins or loses the opposite.",
-    "bet": "Bet",
+    "cashedOut": "Final chips {{amount}}",
+    "bjHelp": "Pick a result for each player. The bank scores the opposite.",
+    "bet": "Points",
     "undoTitle": "Undo the last entry?",
     "undoRebuy": "Remove {{name}}’s rebuy of {{amount}}.",
-    "undoCashout": "Remove {{name}}’s cash-out of {{amount}}.",
+    "undoCashout": "Remove {{name}}’s final chips of {{amount}}.",
     "undoHand": "Remove the last hand from the tally.",
     "stillIn": "{{n}} of {{total}} still playing",
-    "pokerHint": "Tap a player to rebuy, cash out or see their history.",
+    "pokerHint": "Tap a player to rebuy, leave the table or see their history.",
     "left": "Left",
     "inFor_one": "In for {{amount}}",
     "inFor_other": "In for {{amount}} · {{count}} buy-ins",
-    "leftAt": "Left {{time}} · cashed out {{amount}}",
+    "leftAt": "Left {{time}} with {{amount}}",
     "backIn": "Back in · {{amount}}",
     "fixAmount": "Fix amount",
     "otherAmount": "Other",
     "rebuyFor": "Rebuy {{amount}} for {{name}}",
     "rebuyName": "Rebuy for {{name}}",
-    "cashOutName": "Cash out {{name}}",
+    "cashOutName": "{{name}} leaves the table",
     "chipsLeft": "Chips left",
     "cashOutOneHelp": "Their result is locked in. The rest of the table keeps playing.",
-    "saveCashOutOne": "Cash out",
-    "finalCashOut": "Final cash-out",
-    "earlierCashOut": "Plus {{amount}} cashed out earlier tonight.",
+    "saveCashOutOne": "Save and leave",
+    "finalCashOut": "Final chips",
+    "earlierCashOut": "Plus {{amount}} from earlier tonight.",
     "undo": "Undo last entry",
-    "historyFor": "Buy-ins and cash-outs for {{name}}",
+    "historyFor": "Buy-ins and final chips for {{name}}",
     "historyTitle": "{{name}} tonight",
     "firstBuyIn": "Buy-in {{amount}}",
     "entryRebuy": "Rebuy {{amount}}",
-    "entryCashout": "Cashed out {{amount}}",
+    "entryCashout": "Left with {{amount}}",
     "remove": "Remove",
-    "noEntries": "No rebuys or cash-outs yet.",
+    "noEntries": "No rebuys yet.",
     "historyHelp": "Tapped the wrong player? Remove the entry here — everyone at the table sees the change.",
-    "history": "History"
+    "history": "History",
+    "chipsLeftCount": "Chips (count)",
+    "worth": "Worth {{amount}}",
+    "blinds": "Blinds {{blinds}}",
+    "chipsPer": "{{chips}} chips = {{amount}}",
+    "maxRebuysShort_one": "Max {{count}} rebuy",
+    "maxRebuysShort_other": "Max {{count}} rebuys",
+    "rebuysUntil": "Rebuys until {{time}}",
+    "rebuysClosed": "Rebuys closed at {{time}}",
+    "rebuysClosedShort": "Rebuys are closed",
+    "rebuyLimitHit": "No rebuys left",
+    "noRebuys": "No rebuys this game",
+    "statInPlay": "In play",
+    "statBuyIn": "Buy-in",
+    "statPlaying": "Playing",
+    "recount": "Fix final chips"
   },
   "notes": {
     "title": "Notifications",
@@ -434,5 +467,194 @@
     "name_claimed": "{{name}} joined {{group}} and claimed their name.",
     "member_joined": "{{name}} joined {{group}}.",
     "unsettled_reminder": "{{game}} in {{group}} still has unsettled lines."
-  }
+  },
+  "rulebook": {
+    "title": "Rule book",
+    "intro": "Quick rules for every game in ShuffleTally, plus how the app keeps score. Your group can change any number in House rules.",
+    "open": "Rules",
+    "appSection": "How ShuffleTally keeps score",
+    "hands": {
+      "title": "Poker hands, best to worst",
+      "sub": "Make the best five cards you can. Higher on this list always wins.",
+      "odds": "Chance in a 5-card deal",
+      "ways": "{{n}} ways",
+      "legendCount": "Cards that make the hand",
+      "legendKicker": "Kickers (only break ties)",
+      "names": {
+        "royal": "Royal flush",
+        "straightFlush": "Straight flush",
+        "quads": "Four of a kind",
+        "fullHouse": "Full house",
+        "flush": "Flush",
+        "straight": "Straight",
+        "trips": "Three of a kind",
+        "twoPair": "Two pair",
+        "pair": "One pair",
+        "high": "High card"
+      },
+      "what": {
+        "royal": "A, K, Q, J, 10 all of one suit. The best hand there is.",
+        "straightFlush": "Five cards in a row, all of one suit.",
+        "quads": "All four cards of one rank.",
+        "fullHouse": "Three of one rank plus two of another.",
+        "flush": "Any five cards of one suit, not in a row.",
+        "straight": "Five cards in a row, mixed suits.",
+        "trips": "Three cards of one rank.",
+        "twoPair": "Two different pairs.",
+        "pair": "Two cards of one rank.",
+        "high": "Nothing above. Your highest card plays."
+      },
+      "tieTitle": "Good to know",
+      "ties": [
+        "Suits never rank. Two flushes of different suits are compared card by card, high to low.",
+        "Ace is high or low: A-2-3-4-5 (the \"wheel\") is the lowest straight; 10-J-Q-K-A the highest. Straights don’t wrap — Q-K-A-2-3 is not a straight.",
+        "Same hand? Compare the cards that make it first, then the kickers. 8-8-8-K-3 beats 8-8-8-Q-J.",
+        "Full house: the three-of-a-kind decides. K-K-K-5-5 beats Q-Q-Q-A-A.",
+        "Two pair: higher pair first, then the lower pair, then the fifth card.",
+        "Texas Hold’em: use any five of your two cards plus the five on the table. If the table makes your best hand, everyone left shares the pot.",
+        "Exactly the same five cards = a tie. Share the pot equally."
+      ],
+      "which": "Which wins?",
+      "pairs": [
+        ["A flush", "A straight", "The flush"],
+        ["Three of a kind", "Two pair", "Three of a kind"],
+        ["A-K-Q-J-9 (high card)", "2-2-5-6-7 (pair of 2s)", "The pair of 2s"],
+        ["A-2-3-4-5 straight", "2-3-4-5-6 straight", "2-3-4-5-6 (6 high)"]
+      ]
+    },
+    "games": {
+      "poker": {
+        "title": "Poker (home cash game)",
+        "sections": [
+          {
+            "h": "The game",
+            "items": [
+              "2 to 10 players, one 52-card deck. Most groups play Texas Hold’em: two private cards each, then five shared cards on the table.",
+              "The two players left of the dealer put in the small and big blinds before cards are dealt. The dealer button moves left every hand.",
+              "In turn, players fold, call, check or raise. The best five-card hand at the showdown takes the pot — or the last player still in."
+            ]
+          },
+          {
+            "h": "How ShuffleTally keeps score",
+            "items": [
+              "Everyone starts with one buy-in of chips. Rebuys are added on the player’s row.",
+              "When someone leaves early, enter their final chips. Their result is locked in while the table keeps playing. They can sit back down later.",
+              "At the end, enter final chips for everyone still playing. Result = final chips − buy-ins.",
+              "If the count doesn’t match what was bought in, the difference is shared equally — or, if your house rules say so, the table recounts first.",
+              "Settle up shows the fewest transfers that square everyone."
+            ]
+          },
+          {
+            "h": "House rules you can set",
+            "items": [
+              "Buy-in, rebuys on/off, most rebuys per player, time rebuys close.",
+              "Chips per buy-in (e.g. $20 = 1,000 chips) so you count chips, not money.",
+              "Blinds reminder and free-text notes shown on the table."
+            ]
+          }
+        ]
+      },
+      "rummy13": {
+        "title": "13-Card Rummy",
+        "sections": [
+          {
+            "h": "The game",
+            "items": [
+              "2 to 6 players, two decks with jokers, 13 cards each.",
+              "Arrange all 13 cards into sequences and sets. You need at least two sequences, and one must be pure (no joker).",
+              "Draw a card each turn, then discard one. Declare when your hand is complete."
+            ]
+          },
+          {
+            "h": "Points (lower is better)",
+            "items": [
+              "Winner of the round: 0.",
+              "First drop (before drawing): 20. Middle drop: 40. Full count: 80 (also a wrong show).",
+              "Unmatched cards: face cards and Aces 10, number cards face value, jokers 0."
+            ]
+          },
+          {
+            "h": "Ways to play",
+            "items": [
+              "Points: settle every round at the point value.",
+              "Pool 101/201: points add up; at the limit you’re out. Last player in takes the pool. Rejoin is optional.",
+              "Deals: a set number of deals; lowest total wins."
+            ]
+          }
+        ]
+      },
+      "rummy7": {
+        "title": "7-Card Rummy",
+        "sections": [
+          {
+            "h": "The game",
+            "items": [
+              "2 to 5 players, one deck (joker optional), 7 cards each.",
+              "Declare with all 7 cards in melds — for example a run of 4 and a set of 3."
+            ]
+          },
+          {
+            "h": "Points (lower is better)",
+            "items": [
+              "First drop 10, middle drop 20, full count 40.",
+              "Same Points and Pool options as 13-card Rummy."
+            ]
+          }
+        ]
+      },
+      "blackjack": {
+        "title": "Blackjack (home game with a player bank)",
+        "sections": [
+          {
+            "h": "The game",
+            "items": [
+              "One player is the bank (dealer). Everyone else plays against the bank, not each other.",
+              "Get closer to 21 than the bank without going over. Number cards count face value, face cards 10, Aces 1 or 11.",
+              "An Ace plus a 10-value card on the first two cards is blackjack.",
+              "The bank draws to 16 and stands on 17."
+            ]
+          },
+          {
+            "h": "How ShuffleTally keeps score",
+            "items": [
+              "Each hand, pick a result for every player: win, lose, push (tie), blackjack, double win or double loss, surrender if your table allows it.",
+              "Blackjack scores 3:2 (or 6:5 if your table chose that). Surrender loses half.",
+              "The bank always gets the opposite of everyone else, so the night adds up to zero."
+            ]
+          }
+        ]
+      },
+      "spades": {
+        "title": "Spades (partners)",
+        "sections": [
+          {
+            "h": "The game",
+            "items": [
+              "4 players in two teams; partners sit opposite each other. 13 cards each.",
+              "Spades are always trump. Follow suit if you can.",
+              "Before play, each player bids how many tricks they’ll take. Nil means you’ll take none."
+            ]
+          },
+          {
+            "h": "Scoring",
+            "items": [
+              "Make your team’s bid: 10 points per trick bid, +1 for each extra trick (a bag).",
+              "Miss it: lose 10 per trick bid.",
+              "Nil: +100 if made, −100 if not (your partner’s tricks still count for the team).",
+              "Every 10 bags costs 100 points.",
+              "First team to the target (usually 500) wins."
+            ]
+          },
+          {
+            "h": "How ShuffleTally keeps score",
+            "items": [
+              "Enter bids, then tricks — they must add up to 13.",
+              "Settle up uses the point difference times your point value."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "footer_rulebook": "Rule book"
 }

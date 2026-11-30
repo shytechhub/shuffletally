@@ -65,6 +65,8 @@ export interface GroupPlayer {
 
 export interface GroupDetail extends GroupSummary {
   players: GroupPlayer[];
+  /** Saved house rules per game type (pre-fill for new games). */
+  houseRules: Partial<Record<GameType, Record<string, unknown>>>;
 }
 
 export const GROUP_NAME_MAX = 40;

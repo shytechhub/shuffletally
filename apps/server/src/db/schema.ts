@@ -65,6 +65,8 @@ export const groups = pgTable('groups', {
   createdBy: uuid('created_by').references(() => users.id),
   freeGamesLeft: integer('free_games_left').notNull().default(5),
   plan: text('plan').notNull().default('free'),
+  /** House rules saved per game type, used to pre-fill the next game's setup. */
+  houseRules: jsonb('house_rules').notNull().default({}),
   ...timestamps,
 });
 

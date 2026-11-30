@@ -225,10 +225,15 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
       <TopBar me={me} onSignOut={onSignOut} back={`/groups/${game.groupId}`} />
 
       <header className="stack tight">
-        <h2 className="heading">
-          {t(`games.${game.gameType}`)} · {t(`variant.${rules.variant}`)}
-          {pool ? ` ${rules.poolLimit}` : ''}
-        </h2>
+        <div className="row">
+          <h2 className="heading">
+            {t(`games.${game.gameType}`)} · {t(`variant.${rules.variant}`)}
+            {pool ? ` ${rules.poolLimit}` : ''}
+          </h2>
+          <Link className="rules-link" to={`/rules/${game.gameType}`}>
+            ⓘ {t('rulebook.open')}
+          </Link>
+        </div>
         <p className="muted">
           {game.groupName} · {game.tableLabel} ·{' '}
           {finished ? t('board.finished') : t('board.round', { n: state.rounds.length + 1 })}

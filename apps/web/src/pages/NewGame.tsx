@@ -82,7 +82,12 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
     <main className="page">
       <TopBar me={me} onSignOut={onSignOut} back={`/groups/${id}`} />
       <form className="stack" onSubmit={start}>
-        <h2 className="heading">{t(`games.${game}`)}</h2>
+        <div className="row">
+          <h2 className="heading">{t(`games.${game}`)}</h2>
+          <Link className="rules-link" to={`/rules/${game}`}>
+            ⓘ {t('rulebook.open')}
+          </Link>
+        </div>
         <p className="muted">{group.name}</p>
 
         <div className="chips" role="radiogroup" aria-label={t('newGame.variant')}>

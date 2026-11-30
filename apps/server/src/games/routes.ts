@@ -106,6 +106,15 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
       )
       .returning({ currency: groups.currency });
     if (!g) return null;
+    if (req.body?.saveDefaults === true) {
+      // "Save as this group's house rules" — merged per game type.
+      await tx
+        .update(groups)
+        .set({
+          houseRules: sql`${groups.houseRules} || ${JSON.stringify({ [gameType]: rules })}::jsonb`,
+        })
+        .where(eq(groups.id, groupId));
+    }
     const [s] = await tx
       .insert(sessions)
       .values({

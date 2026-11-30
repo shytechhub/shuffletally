@@ -15,6 +15,7 @@ import {
   type GamePlayer,
   type Currency,
   type GameType,
+  POKER_DEFAULTS,
   type PokerRules,
   type PokerState,
   type SpadesRules,
@@ -142,6 +143,8 @@ export function TableBoard(props: BoardProps) {
       if (e.type === 'cashout') leftAt[String(e.payload.playerId)] = e.createdAt;
       else if (e.type === 'buyin') delete leftAt[String(e.payload.playerId)];
   const poker = state as PokerState;
+  const pr = { ...POKER_DEFAULTS, ...(game.rules as object) } as PokerRules;
+  const rebuysClosed = gameType === 'poker' && closedAt(pr.rebuyUntil, game.startedAt, now);
   const ordered = finished
     ? [...players].sort((a, b) => nets[b.id] - nets[a.id])
     : gameType === 'poker'
@@ -158,7 +161,12 @@ export function TableBoard(props: BoardProps) {
       <TopBar me={me} onSignOut={onSignOut} back={`/groups/${game.groupId}`} />
 
       <header className="stack tight">
-        <h2 className="heading">{t(`games.${gameType}`)}</h2>
+        <div className="row">
+          <h2 className="heading">{t(`games.${gameType}`)}</h2>
+          <Link className="rules-link" to={`/rules/${gameType}`}>
+            ⓘ {t('rulebook.open')}
+          </Link>
+        </div>
         <p className="muted">
           {game.groupName} · {game.tableLabel} ·{' '}
           {finished ? t('board.finished') : t(`table.subtitle.${gameType}`, { n: count + 1 })}
@@ -209,7 +217,7 @@ export function TableBoard(props: BoardProps) {
           ) : (
             <div className="card in-round">
               {gameType === 'poker' && (
-                <PokerSummary rules={game.rules as unknown as PokerRules} state={poker} cur={cur} />
+                <PokerSummary rules={pr} state={poker} cur={cur} closed={rebuysClosed} />
               )}
               {gameType === 'blackjack' && (
                 <>
@@ -271,13 +279,14 @@ export function TableBoard(props: BoardProps) {
               name={p.displayName}
               isMe={p.id === detail.myPlayerId}
               pid={p.id}
-              rules={game.rules as unknown as PokerRules}
+              rules={pr}
               state={poker}
               finalNet={finished ? nets[p.id] : null}
               winner={state.winnerId === p.id}
               leftAt={leftAt[p.id]}
               cur={cur}
               locked={paused || finished}
+              rebuysClosed={rebuysClosed}
               onRebuy={(amount) => add('buyin', { playerId: p.id, amount })}
               onOtherAmount={() => {
                 setPokerFor(p.id);
@@ -410,7 +419,13 @@ export function TableBoard(props: BoardProps) {
       {confirm === 'end' && (
         <ConfirmDialog
           title={t('confirm.endTitle')}
-          confirmLabel={endBlock ? t('table.cashOutFirst') : t('confirm.endButton')}
+          confirmLabel={
+            endBlock === 'count_off'
+              ? t('table.recount')
+              : endBlock
+                ? t('table.cashOutFirst')
+                : t('confirm.endButton')
+          }
           danger={!endBlock}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
@@ -454,7 +469,7 @@ export function TableBoard(props: BoardProps) {
 
       {sheet === 'rebuy' && (
         <RebuySheet
-          rules={game.rules as unknown as PokerRules}
+          rules={pr}
           players={players}
           initial={pokerFor}
           cur={cur}
@@ -467,8 +482,14 @@ export function TableBoard(props: BoardProps) {
       )}
       {sheet === 'cashout' && (
         <CashOutSheet
+          rules={pr}
           state={poker}
-          players={players.filter((p) => poker.cashOut[p.id] == null)}
+          players={
+            // Recount: when everyone has left, let the scorekeeper fix anyone's final chips.
+            players.some((p) => poker.cashOut[p.id] == null)
+              ? players.filter((p) => poker.cashOut[p.id] == null)
+              : players
+          }
           cur={cur}
           onCancel={() => setSheet(null)}
           onSave={(amounts) => {
@@ -492,6 +513,7 @@ export function TableBoard(props: BoardProps) {
       )}
       {sheet === 'cashoutOne' && pokerFor && (
         <CashOutOneSheet
+          rules={pr}
           name={names[pokerFor]}
           boughtIn={poker.boughtIn[pokerFor]}
           current={
@@ -556,14 +578,46 @@ function describe(e: AnyEvent, names: Record<string, string>, cur: Currency, t: 
 
 /* ---------- Poker ---------- */
 
+/** Poker: rebuys close at a local "HH:MM" on the night the game started (or the next morning). */
+function closedAt(until: string | null, startedAt: string, now: number): boolean {
+  if (!until) return false;
+  const start = new Date(startedAt);
+  const [h, m] = until.split(':').map(Number);
+  const close = new Date(start);
+  close.setHours(h, m, 0, 0);
+  if (close.getTime() <= start.getTime()) close.setDate(close.getDate() + 1);
+  return now >= close.getTime();
+}
+
+/** Final chips are typed in chips when the table uses chips per buy-in, else in money. */
+const fmtHHMM = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+};
+
+function chipConv(rules: PokerRules, cur: Currency) {
+  const cpb = rules.chipsPerBuyIn;
+  return {
+    chips: cpb > 0,
+    toInput: (minor: number) =>
+      cpb > 0 ? String(Math.round((minor * cpb) / rules.buyIn)) : String(toMajor(minor, cur)),
+    fromInput: (v: string) =>
+      cpb > 0 ? Math.round((Number(v.replace(/[, ]/g, '')) * rules.buyIn) / cpb) : toMinor(v, cur),
+  };
+}
+
 function PokerSummary({
   rules,
   state,
   cur,
+  closed,
 }: {
   rules: PokerRules;
   state: PokerState;
   cur: Currency;
+  closed: boolean;
 }) {
   const { t } = useTranslation();
   const ids = Object.keys(state.boughtIn);
@@ -571,17 +625,47 @@ function PokerSummary({
   const inPlay = playing.reduce((a, id) => a + state.boughtIn[id], 0);
   return (
     <>
-      <div className="row">
-        <span className="section-title">
-          {t('table.inPlay', { amount: formatAmount(inPlay, cur) })}
-        </span>
-        <span className="fine">
-          {t('table.buyInIs', { amount: formatAmount(rules.buyIn, cur) })}
-        </span>
+      <div className="stat-row">
+        <div className="stat">
+          <span className="stat-value">{formatAmount(inPlay, cur)}</span>
+          <span className="stat-label">{t('table.statInPlay')}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">{formatAmount(rules.buyIn, cur)}</span>
+          <span className="stat-label">{t('table.statBuyIn')}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">
+            {playing.length}
+            <span className="stat-of">/{ids.length}</span>
+          </span>
+          <span className="stat-label">{t('table.statPlaying')}</span>
+        </div>
       </div>
-      <p className="small muted">
-        {t('table.stillIn', { n: playing.length, total: ids.length })} · {t('table.pokerHint')}
-      </p>
+      {(rules.blinds || rules.rebuyUntil || rules.maxRebuys > 0 || rules.chipsPerBuyIn > 0) && (
+        <p className="small house-line">
+          {[
+            rules.blinds && t('table.blinds', { blinds: rules.blinds }),
+            rules.chipsPerBuyIn > 0 &&
+              t('table.chipsPer', {
+                chips: rules.chipsPerBuyIn.toLocaleString(),
+                amount: formatAmount(rules.buyIn, cur),
+              }),
+            rules.allowRebuy &&
+              rules.maxRebuys > 0 &&
+              t('table.maxRebuysShort', { count: rules.maxRebuys }),
+            rules.allowRebuy &&
+              rules.rebuyUntil &&
+              t(closed ? 'table.rebuysClosed' : 'table.rebuysUntil', {
+                time: fmtHHMM(rules.rebuyUntil),
+              }),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
+      {rules.notes && <p className="small house-notes">“{rules.notes}”</p>}
+      <p className="fine">{t('table.pokerHint')}</p>
     </>
   );
 }
@@ -604,7 +688,9 @@ function PokerCard({
   onHistory,
   open,
   onToggle,
+  rebuysClosed,
 }: {
+  rebuysClosed: boolean;
   name: string;
   isMe: boolean;
   pid: string;
@@ -627,6 +713,14 @@ function PokerCard({
   const left = out != null;
   const own = left ? out - state.boughtIn[pid] : 0;
   const shown = finalNet ?? (left ? own : null);
+  const rebuyBlock = !rules.allowRebuy
+    ? 'table.noRebuys'
+    : rules.maxRebuys && state.rebuys[pid] >= rules.maxRebuys
+      ? 'table.rebuyLimitHit'
+      : rebuysClosed
+        ? 'table.rebuysClosedShort'
+        : null;
+  const canRebuy = rebuyBlock === null;
   return (
     <div
       className={`card player-card poker${left && finalNet === null ? ' left' : ''}${winner ? ' winner' : ''}`}
@@ -688,7 +782,8 @@ function PokerCard({
             </>
           ) : (
             <>
-              {rules.allowRebuy && (
+              {!canRebuy && <span className="small muted">{t(rebuyBlock!)}</span>}
+              {canRebuy && (
                 <>
                   <button
                     className="btn small outline"
@@ -800,6 +895,7 @@ function PlayerHistorySheet({
 }
 
 function CashOutOneSheet({
+  rules,
   name,
   boughtIn,
   current,
@@ -808,6 +904,7 @@ function CashOutOneSheet({
   onSave,
   onCancel,
 }: {
+  rules: PokerRules;
   name: string;
   boughtIn: number;
   current: number | null;
@@ -817,13 +914,14 @@ function CashOutOneSheet({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const [v, setV] = useState(current == null ? '' : String(toMajor(current, cur)));
-  const amount = v === '' ? null : toMinor(v, cur);
+  const conv = chipConv(rules, cur);
+  const [v, setV] = useState(current == null ? '' : conv.toInput(current));
+  const amount = v === '' ? null : conv.fromInput(v);
   return (
     <Sheet title={t('table.cashOutName', { name })} onCancel={onCancel}>
       <label className="rule-row">
         <span>
-          {t('table.chipsLeft')}
+          {t(conv.chips ? 'table.chipsLeftCount' : 'table.chipsLeft')}
           <span className="muted small">
             {' '}
             · {t('table.in', { amount: formatAmount(boughtIn, cur) })}
@@ -838,6 +936,9 @@ function CashOutOneSheet({
           onChange={(e) => setV(e.target.value)}
         />
       </label>
+      {amount !== null && conv.chips && (
+        <p className="small muted">{t('table.worth', { amount: formatAmount(amount, cur) })}</p>
+      )}
       {amount !== null && (
         <p
           className={`net ${amount + banked - boughtIn > 0 ? 'up' : amount + banked - boughtIn < 0 ? 'down' : ''}`}
@@ -930,12 +1031,14 @@ function RebuySheet({
 }
 
 function CashOutSheet({
+  rules,
   state,
   players,
   cur,
   onSave,
   onCancel,
 }: {
+  rules: PokerRules;
   state: PokerState;
   players: GamePlayer[];
   cur: Currency;
@@ -943,21 +1046,22 @@ function CashOutSheet({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
+  const conv = chipConv(rules, cur);
   const [vals, setVals] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       players.map((p) => [
         p.id,
-        state.cashOut[p.id] == null ? '' : String(toMajor(state.cashOut[p.id]!, cur)),
+        state.cashOut[p.id] == null ? '' : conv.toInput(state.cashOut[p.id]!),
       ]),
     ),
   );
   const inPlay = players.reduce((a, p) => a + state.boughtIn[p.id], 0);
-  const counted = Object.values(vals).reduce((a, v) => a + (v === '' ? 0 : toMinor(v, cur)), 0);
+  const counted = Object.values(vals).reduce((a, v) => a + (v === '' ? 0 : conv.fromInput(v)), 0);
   const allFilled = Object.values(vals).every((v) => v !== '');
   const changed = Object.fromEntries(
     Object.entries(vals)
-      .filter(([pid, v]) => v !== '' && toMinor(v, cur) !== state.cashOut[pid])
-      .map(([pid, v]) => [pid, toMinor(v, cur)]),
+      .filter(([pid, v]) => v !== '' && conv.fromInput(v) !== state.cashOut[pid])
+      .map(([pid, v]) => [pid, conv.fromInput(v)]),
   );
   return (
     <Sheet title={t('table.finalCashOut')} onCancel={onCancel}>
