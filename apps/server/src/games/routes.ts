@@ -6,6 +6,7 @@ import {
   settleUp,
   type AnyEvent,
   type GameDetail,
+  type GroupTheme,
   type GameSummary,
   type GameType,
 } from '@shuffletally/shared';
@@ -227,7 +228,10 @@ async function finalizeIfDone(sessionId: string) {
 gamesRouter.get('/games/:gameId', async (req, res) => {
   const s = await loadGame(req);
   if (!s) return res.status(404).json({ error: 'not_found' });
-  const [g] = await db.select({ name: groups.name }).from(groups).where(eq(groups.id, s.groupId));
+  const [g] = await db
+    .select({ name: groups.name, tableColor: groups.tableColor, accent: groups.accent })
+    .from(groups)
+    .where(eq(groups.id, s.groupId));
   const seats = await seatOrder(s.id);
   const lines = await db
     .select()
@@ -240,6 +244,7 @@ gamesRouter.get('/games/:gameId', async (req, res) => {
       ...(summary as unknown as GameSummary),
       groupId: s.groupId,
       groupName: g.name,
+      theme: { tableColor: g.tableColor, accent: g.accent } as GroupTheme,
       rules: s.rulesSnapshot as never,
     },
     players: seats.map(({ id, displayName, seat }) => ({ id, displayName, seat })),

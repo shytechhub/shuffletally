@@ -3,13 +3,14 @@ import { api, ApiError } from '../lib/api';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
-import type { GameSummary, GroupDetail } from '@shuffletally/shared';
+import type { GameSummary, GroupDetail, GroupTheme } from '@shuffletally/shared';
 import type { Me } from '../lib/api';
 import { AddPlayer } from '../components/AddPlayer';
 import { GroupSettings } from '../components/GroupSettings';
 import { LeaveGroup } from '../components/LeaveGroup';
 import { GameTiles } from '../components/GameTiles';
 import { useApi } from '../lib/useApi';
+import { useGroupTheme } from '../lib/useGroupTheme';
 import { currencySymbol } from '../lib/currency';
 import { timeOfDay } from '../lib/time';
 import { TopBar } from '../components/TopBar';
@@ -20,6 +21,8 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
   const { id } = useParams();
   const { data, error, reload } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
+  const [preview, setPreview] = useState<GroupTheme | null>(null);
+  useGroupTheme(preview ?? group);
   const navigate = useNavigate();
   const { data: gamesData } = useApi<{ games: GameSummary[] }>(`/groups/${id}/games`);
   const games = gamesData?.games ?? [];
@@ -202,9 +205,10 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
           <section className="stack">
             {isAdmin && (
               <GroupSettings
-                key={`${group.name}-${group.currency}`}
+                key={`${group.name}-${group.currency}-${group.tableColor}-${group.accent}`}
                 group={group}
                 onSaved={reload}
+                onPreview={setPreview}
               />
             )}
             <LeaveGroup groupId={group.id} isAdmin={isAdmin} />

@@ -31,3 +31,61 @@
     color-scheme: light;
   }
 }
+
+/* ---------- Group colours (doc 09) — set on <html> by useGroupTheme ---------- */
+/* Table colours apply in dark mode; light mode keeps its day-table background. */
+@media not (prefers-color-scheme: light) {
+  :root[data-table='midnight'] {
+    --bg: #0f1c2e;
+    --surface: #172a42;
+    --raised: #22395a;
+    --border: #2a4466;
+    --muted: #b4c1d3;
+  }
+  :root[data-table='burgundy'] {
+    --bg: #2a1117;
+    --surface: #3a1a22;
+    --raised: #52262f;
+    --border: #5a2d37;
+    --muted: #d2b9be;
+  }
+  :root[data-table='charcoal'] {
+    --bg: #17191c;
+    --surface: #212429;
+    --raised: #2e3238;
+    --border: #353a41;
+    --muted: #bcc1c8;
+  }
+  :root[data-accent='ruby'] {
+    --accent: #ff7a8a;
+  }
+  :root[data-accent='sapphire'] {
+    --accent: #6ea8ff;
+  }
+  :root[data-accent='emerald'] {
+    --accent: #4fd99a;
+  }
+  :root[data-accent='amethyst'] {
+    --accent: #c39bff;
+  }
+  :root[data-accent='silver'] {
+    --accent: #d5dce3;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark'])[data-accent='ruby'] {
+    --accent: #b3263a;
+  }
+  :root:not([data-theme='dark'])[data-accent='sapphire'] {
+    --accent: #1f5fc8;
+  }
+  :root:not([data-theme='dark'])[data-accent='emerald'] {
+    --accent: #11704e;
+  }
+  :root:not([data-theme='dark'])[data-accent='amethyst'] {
+    --accent: #6e3fc0;
+  }
+  :root:not([data-theme='dark'])[data-accent='silver'] {
+    --accent: #4f5a64;
+  }
+}

@@ -102,7 +102,8 @@ export const poker: Engine<PokerRules, PokerState> = {
       if (e.type === 'buyin') {
         boughtIn[pid] += Number(e.payload.amount);
         buyIns[pid] += 1;
-        if (cashOut[pid] !== null) banked[pid] += cashOut[pid] as number; // back in: keep what they took
+        if (cashOut[pid] !== null)
+          banked[pid] += cashOut[pid] as number; // back in: keep what they took
         else rebuys[pid] += 1;
         cashOut[pid] = null;
       } else if (e.type === 'cashout') {

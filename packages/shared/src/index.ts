@@ -41,6 +41,16 @@ export function currencyForTimeZone(tz: string | undefined): Currency {
   return 'USD';
 }
 
+/** Group colours (doc 09): the table (page background) and the accent. Admin picks. */
+export const TABLE_COLORS = ['felt', 'midnight', 'burgundy', 'charcoal'] as const;
+export type TableColor = (typeof TABLE_COLORS)[number];
+export const ACCENT_COLORS = ['gold', 'ruby', 'sapphire', 'emerald', 'amethyst', 'silver'] as const;
+export type AccentColor = (typeof ACCENT_COLORS)[number];
+export interface GroupTheme {
+  tableColor: TableColor;
+  accent: AccentColor;
+}
+
 export interface GroupSummary {
   id: string;
   name: string;
@@ -50,6 +60,8 @@ export interface GroupSummary {
   playerCount: number;
   plan: string;
   freeGamesLeft: number;
+  tableColor: TableColor;
+  accent: AccentColor;
 }
 
 export interface GroupPlayer {
@@ -124,7 +136,7 @@ export interface SettlementLine {
 }
 
 export interface GameDetail<R = import('./rummy').RummyRules, E = import('./rummy').GameEvent> {
-  game: GameSummary & { groupId: string; groupName: string; rules: R };
+  game: GameSummary & { groupId: string; groupName: string; rules: R; theme: GroupTheme };
   players: GamePlayer[];
   events: E[];
   settlements: SettlementLine[];

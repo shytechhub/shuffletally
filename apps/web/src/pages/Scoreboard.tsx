@@ -25,6 +25,7 @@ import { RoundEntry } from '../components/RoundEntry';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { loadDraft, saveDraft, type Draft, type DropKind } from '../lib/draft';
 import { useLive } from '../lib/useLive';
+import { useGroupTheme } from '../lib/useGroupTheme';
 import { TableBoard } from './TableBoard';
 
 /** Fallback polling; live updates normally arrive over the WebSocket. */
@@ -77,6 +78,7 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
   }, [refresh]);
 
   const { viewers } = useLive(gameId, () => void refresh());
+  useGroupTheme(detail?.game.theme);
   const isRummy = !detail || detail.game.gameType.startsWith('rummy');
 
   function add(type: string, payload: Record<string, unknown>) {

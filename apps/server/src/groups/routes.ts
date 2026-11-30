@@ -35,6 +35,8 @@ groupsRouter.get('/', async (req, res) => {
       inviteCode: groups.inviteCode,
       plan: groups.plan,
       freeGamesLeft: groups.freeGamesLeft,
+      tableColor: groups.tableColor,
+      accent: groups.accent,
       role: groupMembers.role,
       playerCount,
     })
@@ -106,6 +108,8 @@ groupsRouter.get('/:id', async (req, res) => {
       inviteCode: groups.inviteCode,
       plan: groups.plan,
       freeGamesLeft: groups.freeGamesLeft,
+      tableColor: groups.tableColor,
+      accent: groups.accent,
       houseRules: groups.houseRules,
       role: groupMembers.role,
       playerCount,

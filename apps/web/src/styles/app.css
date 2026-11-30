@@ -1318,3 +1318,53 @@ a.group-card:hover {
   font-size: 1rem;
   font-weight: 600;
 }
+
+/* ---------- Group colour pickers ---------- */
+.swatches {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.swatches legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.swatch {
+  cursor: pointer;
+  border: 2px solid var(--border);
+  color: #f4f1e8;
+  font: inherit;
+}
+.swatch.table {
+  flex: 1 1 calc(50% - 0.5rem);
+  min-height: 52px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.swatch.dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 4px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.dot-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.swatch.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.swatch:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

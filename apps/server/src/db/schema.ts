@@ -67,6 +67,8 @@ export const groups = pgTable('groups', {
   plan: text('plan').notNull().default('free'),
   /** House rules saved per game type, used to pre-fill the next game's setup. */
   houseRules: jsonb('house_rules').notNull().default({}),
+  tableColor: text('table_color').notNull().default('felt'),
+  accent: text('accent').notNull().default('gold'),
   ...timestamps,
 });
 

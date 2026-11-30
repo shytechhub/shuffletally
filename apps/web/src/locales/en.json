@@ -102,7 +102,8 @@
     "invalid_amount": "Check the amount.",
     "invalid_player": "That player isn’t in this game.",
     "count_off": "The chip count doesn’t match what was bought in. Your house rules ask for a recount — fix the final chips, then end the game.",
-    "rebuy_limit": "This player has used all their rebuys."
+    "rebuy_limit": "This player has used all their rebuys.",
+    "invalid_color": "Pick one of the colours shown."
   },
   "currency": {
     "USD": "US Dollar",
@@ -189,7 +190,10 @@
     "open": "Group settings",
     "title": "Group settings",
     "save": "Save changes",
-    "currencyNote": "New games will use this currency. Games already played keep their own currency — nothing is converted."
+    "currencyNote": "New games will use this currency. Games already played keep their own currency — nothing is converted.",
+    "tableColor": "Table colour",
+    "accent": "Accent colour",
+    "colorsNote": "Everyone in the group sees these colours on the group and its games. Light mode keeps a light table."
   },
   "leave": {
     "button": "Leave group",
@@ -656,5 +660,17 @@
       }
     }
   },
-  "footer_rulebook": "Rule book"
+  "footer_rulebook": "Rule book",
+  "colors": {
+    "felt": "Felt",
+    "midnight": "Midnight",
+    "burgundy": "Burgundy",
+    "charcoal": "Charcoal",
+    "gold": "Gold",
+    "ruby": "Ruby",
+    "sapphire": "Sapphire",
+    "emerald": "Emerald",
+    "amethyst": "Amethyst",
+    "silver": "Silver"
+  }
 }

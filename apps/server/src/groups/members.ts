@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { and, eq, isNull } from 'drizzle-orm';
 import {
+  ACCENT_COLORS,
   GROUP_NAME_MAX,
+  TABLE_COLORS,
   PLAYER_NAME_MAX,
   isCurrency,
   type InvitePreview,
@@ -266,6 +268,16 @@ membersRouter.post('/:id/settings', async (req, res) => {
   if (req.body?.currency !== undefined) {
     if (!isCurrency(req.body.currency)) return res.status(400).json({ error: 'invalid_currency' });
     patch.currency = req.body.currency;
+  }
+  if (req.body?.tableColor !== undefined) {
+    if (!TABLE_COLORS.includes(req.body.tableColor))
+      return res.status(400).json({ error: 'invalid_color' });
+    patch.tableColor = req.body.tableColor;
+  }
+  if (req.body?.accent !== undefined) {
+    if (!ACCENT_COLORS.includes(req.body.accent))
+      return res.status(400).json({ error: 'invalid_color' });
+    patch.accent = req.body.accent;
   }
   if (!Object.keys(patch).length) return res.status(400).json({ error: 'nothing_to_change' });
   await db

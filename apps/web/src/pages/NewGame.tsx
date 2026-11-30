@@ -12,6 +12,7 @@ import {
 } from '@shuffletally/shared';
 import { api, ApiError, type Me } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { useGroupTheme } from '../lib/useGroupTheme';
 import { formatAmount, toMajor, toMinor } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
@@ -23,6 +24,7 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { id, game } = useParams() as { id: string; game: RummyGame };
   const { data } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
+  useGroupTheme(group);
   const [variant, setVariant] = useState<RummyVariant>('points');
   const [rules, setRules] = useState<RummyRules>(() => defaultRules(game, 'points'));
   const [seats, setSeats] = useState<string[]>([]);

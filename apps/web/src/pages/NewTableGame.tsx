@@ -12,6 +12,7 @@ import {
 } from '@shuffletally/shared';
 import { api, ApiError, type Me } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { useGroupTheme } from '../lib/useGroupTheme';
 import { formatAmount, toMajor, toMinor } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
@@ -34,6 +35,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
   const { id } = useParams() as { id: string };
   const { data } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
+  useGroupTheme(group);
   const engine = ENGINES[game];
   const limits = engine.players;
   const variant = engine.variants[0];
