@@ -51,6 +51,12 @@ export interface GroupTheme {
   accent: AccentColor;
 }
 
+export const isGroupTheme = (v: unknown): v is GroupTheme =>
+  typeof v === 'object' &&
+  v !== null &&
+  TABLE_COLORS.includes((v as GroupTheme).tableColor) &&
+  ACCENT_COLORS.includes((v as GroupTheme).accent);
+
 export interface GroupSummary {
   id: string;
   name: string;
@@ -79,6 +85,8 @@ export interface GroupDetail extends GroupSummary {
   players: GroupPlayer[];
   /** Saved house rules per game type (pre-fill for new games). */
   houseRules: Partial<Record<GameType, Record<string, unknown>>>;
+  /** Colours saved per game type; missing = the group's colours. */
+  gameThemes: Partial<Record<GameType, GroupTheme>>;
 }
 
 export const GROUP_NAME_MAX = 40;

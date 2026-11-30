@@ -56,36 +56,58 @@
     --border: #353a41;
     --muted: #bcc1c8;
   }
-  :root[data-accent='ruby'] {
+  :root[data-accent='ruby'],
+  [data-accent='ruby'] {
     --accent: #ff7a8a;
   }
-  :root[data-accent='sapphire'] {
+  :root[data-accent='sapphire'],
+  [data-accent='sapphire'] {
     --accent: #6ea8ff;
   }
-  :root[data-accent='emerald'] {
+  :root[data-accent='emerald'],
+  [data-accent='emerald'] {
     --accent: #4fd99a;
   }
-  :root[data-accent='amethyst'] {
+  :root[data-accent='amethyst'],
+  [data-accent='amethyst'] {
     --accent: #c39bff;
   }
-  :root[data-accent='silver'] {
+  :root[data-accent='silver'],
+  [data-accent='silver'] {
     --accent: #d5dce3;
   }
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark'])[data-accent='ruby'] {
+  :root:not([data-theme='dark'])[data-accent='ruby'],
+  :root:not([data-theme='dark']) [data-accent='ruby'] {
     --accent: #b3263a;
   }
-  :root:not([data-theme='dark'])[data-accent='sapphire'] {
+  :root:not([data-theme='dark'])[data-accent='sapphire'],
+  :root:not([data-theme='dark']) [data-accent='sapphire'] {
     --accent: #1f5fc8;
   }
-  :root:not([data-theme='dark'])[data-accent='emerald'] {
+  :root:not([data-theme='dark'])[data-accent='emerald'],
+  :root:not([data-theme='dark']) [data-accent='emerald'] {
     --accent: #11704e;
   }
-  :root:not([data-theme='dark'])[data-accent='amethyst'] {
+  :root:not([data-theme='dark'])[data-accent='amethyst'],
+  :root:not([data-theme='dark']) [data-accent='amethyst'] {
     --accent: #6e3fc0;
   }
-  :root:not([data-theme='dark'])[data-accent='silver'] {
+  :root:not([data-theme='dark'])[data-accent='silver'],
+  :root:not([data-theme='dark']) [data-accent='silver'] {
     --accent: #4f5a64;
+  }
+}
+
+/* A tile/element asking for gold inside a group with another accent. */
+@media not (prefers-color-scheme: light) {
+  [data-accent='gold'] {
+    --accent: #f2c14e;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-accent='gold'] {
+    --accent: #b8860b;
   }
 }

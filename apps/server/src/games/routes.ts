@@ -2,6 +2,7 @@ import { Router, type Request } from 'express';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
   ENGINES,
+  isGroupTheme,
   GAME_TYPES,
   settleUp,
   type AnyEvent,
@@ -80,6 +81,10 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
     return res.status(400).json({ error: 'invalid_players' });
   const rules = engine.sanitize(req.body?.rules, variant, playerIds);
   if (!rules) return res.status(400).json({ error: 'invalid_rules' });
+  const theme = req.body?.theme == null ? null : req.body.theme;
+  if (theme !== null && !isGroupTheme(theme))
+    return res.status(400).json({ error: 'invalid_color' });
+  const cleanTheme = theme ? { tableColor: theme.tableColor, accent: theme.accent } : null;
 
   // Same kind already running? Ask "join it or start Table 2?" (doc 07).
   const running = await db
@@ -113,6 +118,9 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
         .update(groups)
         .set({
           houseRules: sql`${groups.houseRules} || ${JSON.stringify({ [gameType]: rules })}::jsonb`,
+          ...(cleanTheme && {
+            gameThemes: sql`${groups.gameThemes} || ${JSON.stringify({ [gameType]: cleanTheme })}::jsonb`,
+          }),
         })
         .where(eq(groups.id, groupId));
     }
@@ -125,6 +133,7 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
         tableLabel: `Table ${running.length + 1}`,
         currency: g.currency,
         rulesSnapshot: rules,
+        theme: cleanTheme,
         startedBy: me.id,
         scorekeeperUserId: me.id,
       })
@@ -244,7 +253,9 @@ gamesRouter.get('/games/:gameId', async (req, res) => {
       ...(summary as unknown as GameSummary),
       groupId: s.groupId,
       groupName: g.name,
-      theme: { tableColor: g.tableColor, accent: g.accent } as GroupTheme,
+      theme: (isGroupTheme(s.theme)
+        ? s.theme
+        : { tableColor: g.tableColor, accent: g.accent }) as GroupTheme,
       rules: s.rulesSnapshot as never,
     },
     players: seats.map(({ id, displayName, seat }) => ({ id, displayName, seat })),

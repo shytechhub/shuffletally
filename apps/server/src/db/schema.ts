@@ -67,6 +67,8 @@ export const groups = pgTable('groups', {
   plan: text('plan').notNull().default('free'),
   /** House rules saved per game type, used to pre-fill the next game's setup. */
   houseRules: jsonb('house_rules').notNull().default({}),
+  /** Last colours saved per game type ({ poker: { tableColor, accent } }). */
+  gameThemes: jsonb('game_themes').notNull().default({}),
   tableColor: text('table_color').notNull().default('felt'),
   accent: text('accent').notNull().default('gold'),
   ...timestamps,
@@ -136,6 +138,8 @@ export const sessions = pgTable('sessions', {
   tableLabel: text('table_label').notNull().default('Table 1'),
   currency: char('currency', { length: 3 }).notNull(),
   rulesSnapshot: jsonb('rules_snapshot').notNull().default({}),
+  /** Colours for this game (null = use the group's). */
+  theme: jsonb('theme'),
   status: text('status').notNull().default('live'),
   startedBy: uuid('started_by').references(() => users.id),
   scorekeeperUserId: uuid('scorekeeper_user_id').references(() => users.id),

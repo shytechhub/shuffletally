@@ -7,12 +7,14 @@ import {
   type BlackjackRules,
   type GameType,
   type GroupDetail,
+  type GroupTheme,
   type PokerRules,
   type SpadesRules,
 } from '@shuffletally/shared';
 import { api, ApiError, type Me } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useGroupTheme } from '../lib/useGroupTheme';
+import { GameColors } from '../components/GameColors';
 import { formatAmount, toMajor, toMinor } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
@@ -35,7 +37,11 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
   const { id } = useParams() as { id: string };
   const { data } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
-  useGroupTheme(group);
+  const [theme, setTheme] = useState<GroupTheme | null>(null);
+  const shownTheme: GroupTheme | null = group
+    ? (theme ?? group.gameThemes?.[game] ?? { tableColor: group.tableColor, accent: group.accent })
+    : null;
+  useGroupTheme(shownTheme);
   const engine = ENGINES[game];
   const limits = engine.players;
   const variant = engine.variants[0];
@@ -81,6 +87,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
         playerIds: seats,
         rules,
         newTable,
+        theme: shownTheme,
         saveDefaults,
       });
       navigate(`/games/${res.game.id}`, { replace: true });
@@ -254,6 +261,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
           />
           <span>{t('newGame.saveDefaults')}</span>
         </label>
+        {shownTheme && <GameColors theme={shownTheme} onChange={setTheme} />}
         <p className="fine">{t('newGame.freeGames', { count: group.freeGamesLeft })}</p>
         {running && (
           <div className="notice">

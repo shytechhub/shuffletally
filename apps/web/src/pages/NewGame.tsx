@@ -6,6 +6,7 @@ import {
   RUMMY_VARIANTS,
   defaultRules,
   type GroupDetail,
+  type GroupTheme,
   type RummyGame,
   type RummyRules,
   type RummyVariant,
@@ -13,6 +14,7 @@ import {
 import { api, ApiError, type Me } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useGroupTheme } from '../lib/useGroupTheme';
+import { GameColors } from '../components/GameColors';
 import { formatAmount, toMajor, toMinor } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
@@ -24,7 +26,20 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { id, game } = useParams() as { id: string; game: RummyGame };
   const { data } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
-  useGroupTheme(group);
+  const [theme, setTheme] = useState<GroupTheme | null>(null);
+  const [saveDefaults, setSaveDefaults] = useState(true);
+  // Pre-fill this group's saved Rummy house rules once.
+  const savedRules = group?.houseRules?.[game] as RummyRules | undefined;
+  useEffect(() => {
+    if (savedRules?.variant) {
+      setVariant(savedRules.variant);
+      setRules(savedRules);
+    }
+  }, [savedRules]);
+  const shownTheme: GroupTheme | null = group
+    ? (theme ?? group.gameThemes?.[game] ?? { tableColor: group.tableColor, accent: group.accent })
+    : null;
+  useGroupTheme(shownTheme);
   const [variant, setVariant] = useState<RummyVariant>('points');
   const [rules, setRules] = useState<RummyRules>(() => defaultRules(game, 'points'));
   const [seats, setSeats] = useState<string[]>([]);
@@ -65,6 +80,8 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
         playerIds: seats,
         rules,
         newTable,
+        theme: shownTheme,
+        saveDefaults,
       });
       navigate(`/games/${res.game.id}`, { replace: true });
     } catch (err) {
@@ -204,6 +221,15 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             })}
           </p>
         )}
+        {shownTheme && <GameColors theme={shownTheme} onChange={setTheme} />}
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={saveDefaults}
+            onChange={(e) => setSaveDefaults(e.target.checked)}
+          />
+          <span>{t('newGame.saveDefaults')}</span>
+        </label>
         <p className="fine">{t('newGame.freeGames', { count: group.freeGamesLeft })}</p>
 
         {running && (

@@ -234,7 +234,9 @@
     "playersExact": "Who's playing · {{n}} of {{count}}",
     "spadesSeats": "Tap in seating order around the table. Seats 1 & 3 are Team A, seats 2 & 4 are Team B.",
     "spadesPreview": "A 100-point win is worth {{amount}} (score only).",
-    "saveDefaults": "Save as this group’s house rules"
+    "saveDefaults": "Save as this group’s house rules",
+    "colors": "Table colours",
+    "colorsHelp": "Just for this game. Tick “Save as this group’s house rules” to use them for this game next time."
   },
   "rules": {
     "drop": "First drop",

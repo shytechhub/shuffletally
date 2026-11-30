@@ -1381,3 +1381,21 @@ a.group-card:hover {
   align-items: flex-start;
   gap: 0.35rem;
 }
+.mini-swatch {
+  width: 36px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+.mini-swatch span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.game-colors .color-picker {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}

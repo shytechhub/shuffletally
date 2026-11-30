@@ -101,7 +101,12 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                 </span>
               </Link>
             ))}
-            <GameTiles onPick={(g) => navigate(`/groups/${id}/new/${g}`)} />
+            <GameTiles
+              onPick={(g) => navigate(`/groups/${id}/new/${g}`)}
+              accents={Object.fromEntries(
+                Object.entries(group.gameThemes ?? {}).map(([g, th]) => [g, th!.accent]),
+              )}
+            />
           </section>
 
           {past.length > 0 && (

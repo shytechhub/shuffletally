@@ -111,6 +111,7 @@ groupsRouter.get('/:id', async (req, res) => {
       tableColor: groups.tableColor,
       accent: groups.accent,
       houseRules: groups.houseRules,
+      gameThemes: groups.gameThemes,
       role: groupMembers.role,
       playerCount,
     })
@@ -140,6 +141,7 @@ groupsRouter.get('/:id', async (req, res) => {
   const detail: GroupDetail = {
     ...(row as GroupSummary),
     houseRules: (row.houseRules ?? {}) as GroupDetail['houseRules'],
+    gameThemes: (row.gameThemes ?? {}) as GroupDetail['gameThemes'],
     players: list.map((p) => ({
       id: p.id,
       displayName: p.displayName,
