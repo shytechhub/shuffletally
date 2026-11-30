@@ -7,7 +7,7 @@ import type { GameSummary, GroupDetail, GroupTheme } from '@shuffletally/shared'
 import type { Me } from '../lib/api';
 import { AddPlayer } from '../components/AddPlayer';
 import { GroupSettings } from '../components/GroupSettings';
-import { GearButton, jumpTo } from '../components/GearButton';
+import { GearButton, ShareButton, jumpTo } from '../components/GearButton';
 import { LeaveGroup } from '../components/LeaveGroup';
 import { GameTiles } from '../components/GameTiles';
 import { useApi } from '../lib/useApi';
@@ -78,15 +78,23 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
             <p className="section-title eyebrow">{t('groups.info')}</p>
             <div className="title-row">
               <h2 className="heading">{group.name}</h2>
-              {isAdmin && (
-                <GearButton
-                  label={t('settings.title')}
-                  onClick={() => {
-                    setSettingsKey((k) => k + 1);
-                    jumpTo('group-settings');
-                  }}
-                />
-              )}
+              <span className="title-actions">
+                {copied && (
+                  <span className="copied-note" role="status">
+                    {t('groups.copied')}
+                  </span>
+                )}
+                <ShareButton label={t('groups.shareInvite')} onClick={share} />
+                {isAdmin && (
+                  <GearButton
+                    label={t('settings.title')}
+                    onClick={() => {
+                      setSettingsKey((k) => k + 1);
+                      jumpTo('group-settings');
+                    }}
+                  />
+                )}
+              </span>
             </div>
             <p className="muted">
               {t('groups.playerCount', { count: group.players.length })} ·{' '}

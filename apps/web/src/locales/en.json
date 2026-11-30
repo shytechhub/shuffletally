@@ -147,7 +147,8 @@
     "qrAlt": "QR code to join {{name}}",
     "shareText": "Join our card night group \"{{name}}\" on ShuffleTally — code {{code}}:",
     "players": "Players",
-    "info": "Group info"
+    "info": "Group info",
+    "shareInvite": "Share invite link"
   },
   "join": {
     "title": "Join a group",

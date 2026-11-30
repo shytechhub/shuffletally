@@ -25,3 +25,16 @@ export function jumpTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
   );
 }
+
+/** Share icon (box with arrow) — same size as the gear. */
+export function ShareButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className="gear" aria-label={label} title={label} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v12" />
+        <path d="m7.5 7.5 4.5-4.5 4.5 4.5" />
+        <path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" />
+      </svg>
+    </button>
+  );
+}

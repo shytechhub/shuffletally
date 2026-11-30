@@ -1522,3 +1522,8 @@ a.group-card:hover {
 .eyebrow {
   margin: 0 0 0.1rem;
 }
+.copied-note {
+  font-size: 0.85rem;
+  color: var(--up);
+  margin-right: 0.25rem;
+}
