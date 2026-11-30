@@ -261,7 +261,9 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
           />
           <span>{t('newGame.saveDefaults')}</span>
         </label>
-        {shownTheme && <GameColors theme={shownTheme} onChange={setTheme} />}
+        {shownTheme && (
+          <GameColors theme={shownTheme} onChange={setTheme} groupId={id} game={game} />
+        )}
         <p className="fine">{t('newGame.freeGames', { count: group.freeGamesLeft })}</p>
         {running && (
           <div className="notice">

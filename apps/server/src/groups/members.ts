@@ -1,7 +1,9 @@
 import { Router } from 'express';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import {
   ACCENT_COLORS,
+  GAME_TYPES,
+  isGroupTheme,
   GROUP_NAME_MAX,
   TABLE_COLORS,
   PLAYER_NAME_MAX,
@@ -283,6 +285,30 @@ membersRouter.post('/:id/settings', async (req, res) => {
   await db
     .update(groups)
     .set({ ...patch, updatedAt: new Date() })
+    .where(eq(groups.id, groupId));
+  res.json({ ok: true });
+});
+
+/** Save colours for one game type in this group (game setup picker saves on every tap). */
+membersRouter.post('/:id/game-theme', async (req, res) => {
+  const groupId = String(req.params.id);
+  if (!uuidOk(groupId)) return res.status(404).json({ error: 'not_found' });
+  const [m] = await db
+    .select({ role: groupMembers.role })
+    .from(groupMembers)
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, req.user!.id)));
+  if (!m) return res.status(404).json({ error: 'not_found' });
+  const gameType = String(req.body?.gameType);
+  if (!(GAME_TYPES as readonly string[]).includes(gameType))
+    return res.status(400).json({ error: 'invalid_game' });
+  const theme = req.body?.theme;
+  if (!isGroupTheme(theme)) return res.status(400).json({ error: 'invalid_color' });
+  const clean = { tableColor: theme.tableColor, accent: theme.accent };
+  await db
+    .update(groups)
+    .set({
+      gameThemes: sql`${groups.gameThemes} || ${JSON.stringify({ [gameType]: clean })}::jsonb`,
+    })
     .where(eq(groups.id, groupId));
   res.json({ ok: true });
 });

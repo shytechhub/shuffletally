@@ -221,7 +221,9 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             })}
           </p>
         )}
-        {shownTheme && <GameColors theme={shownTheme} onChange={setTheme} />}
+        {shownTheme && (
+          <GameColors theme={shownTheme} onChange={setTheme} groupId={id} game={game} />
+        )}
         <label className="check-row">
           <input
             type="checkbox"

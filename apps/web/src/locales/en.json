@@ -191,9 +191,9 @@
     "title": "Group settings",
     "save": "Save changes",
     "currencyNote": "New games will use this currency. Games already played keep their own currency — nothing is converted.",
-    "tableColor": "Table colour",
-    "accent": "Accent colour",
-    "colorsNote": "Everyone in the group sees these colours on the group and its games. Light mode keeps a light table."
+    "tableColor": "Background",
+    "accent": "Accent (buttons & highlights)",
+    "colorsNote": "Group colours are used by any game that hasn’t picked its own. Light mode keeps a light background."
   },
   "leave": {
     "button": "Leave group",
@@ -235,8 +235,10 @@
     "spadesSeats": "Tap in seating order around the table. Seats 1 & 3 are Team A, seats 2 & 4 are Team B.",
     "spadesPreview": "A 100-point win is worth {{amount}} (score only).",
     "saveDefaults": "Save as this group’s house rules",
-    "colors": "Table colours",
-    "colorsHelp": "Just for this game. Tick “Save as this group’s house rules” to use them for this game next time."
+    "colors": "Game colours",
+    "colorsHelp": "Saved as soon as you tap — every game of this kind in this group uses them.",
+    "colorsSaving": "Saving…",
+    "colorsSaved": "✓ Saved for this game in this group."
   },
   "rules": {
     "drop": "First drop",

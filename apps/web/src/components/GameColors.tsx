@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../lib/api';
 import { useTranslation } from 'react-i18next';
 import type { GroupTheme } from '@shuffletally/shared';
 import { ColorPicker, ACCENT_SWATCH, TABLE_SWATCH } from './ColorPicker';
@@ -7,12 +8,28 @@ import { ColorPicker, ACCENT_SWATCH, TABLE_SWATCH } from './ColorPicker';
 export function GameColors({
   theme,
   onChange,
+  groupId,
+  game,
 }: {
   theme: GroupTheme;
   onChange: (t: GroupTheme) => void;
+  groupId: string;
+  game: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState<'saving' | 'saved' | 'error' | null>(null);
+  /** Saved straight away for this game type in this group — no need to start a game. */
+  async function pick(next: GroupTheme) {
+    onChange(next);
+    setSaved('saving');
+    try {
+      await api(`/groups/${groupId}/game-theme`, { gameType: game, theme: next });
+      setSaved('saved');
+    } catch {
+      setSaved('error');
+    }
+  }
   return (
     <div className="card game-colors">
       <button
@@ -38,8 +55,16 @@ export function GameColors({
       </button>
       {open && (
         <>
-          <ColorPicker theme={theme} onChange={onChange} compact />
-          <p className="fine">{t('newGame.colorsHelp')}</p>
+          <ColorPicker theme={theme} onChange={pick} compact />
+          <p className={saved === 'error' ? 'error small' : 'fine'} role="status">
+            {saved === 'saving'
+              ? t('newGame.colorsSaving')
+              : saved === 'saved'
+                ? t('newGame.colorsSaved')
+                : saved === 'error'
+                  ? t('errors.network')
+                  : t('newGame.colorsHelp')}
+          </p>
         </>
       )}
     </div>
