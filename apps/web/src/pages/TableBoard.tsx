@@ -20,6 +20,9 @@ import {
   type PokerState,
   type SpadesRules,
   type SpadesState,
+  type Rummy21Rules,
+  type Rummy21State,
+  RUMMY21_BONUS_PRESETS,
 } from '@shuffletally/shared';
 import { api, type Me } from '../lib/api';
 import { asGameEvents, type PendingEvent } from '../lib/outbox';
@@ -238,6 +241,15 @@ export function TableBoard(props: BoardProps) {
                   />
                 </>
               )}
+              {gameType === 'rummy21' && (
+                <>
+                  <span className="section-title">{t('table.r21Hint')}</span>
+                  <AddButton
+                    label={t('board.addScores', { n: count + 1 })}
+                    onClick={() => setSheet('hand')}
+                  />
+                </>
+              )}
               {gameType === 'spades' && (
                 <>
                   <span className="section-title">
@@ -384,6 +396,24 @@ export function TableBoard(props: BoardProps) {
               Object.entries(h.results).map(([pid, r]) => [
                 pid,
                 r.outcome === 'out' ? '—' : `${t(`bj.${r.outcome}`)} ${signed(r.amount, cur)}`,
+              ]),
+            ),
+          }))}
+        />
+      )}
+      {gameType === 'rummy21' && (state as Rummy21State).rounds.length > 0 && (
+        <History
+          title={t('board.rounds')}
+          players={players}
+          rows={[...(state as Rummy21State).rounds].reverse().map((r) => ({
+            key: r.eventId,
+            n: r.number,
+            cells: Object.fromEntries(
+              ids.map((pid) => [
+                pid,
+                (r.winnerId === pid ? '★ 0' : String(r.points[pid] ?? '—')) +
+                  (r.dropped.includes(pid) ? ` ${t('table.r21DropMark')}` : '') +
+                  (r.bonus[pid] ? ` · +${r.bonus[pid]}` : ''),
               ]),
             ),
           }))}
@@ -546,6 +576,18 @@ export function TableBoard(props: BoardProps) {
           onSave={(results) => {
             setSheet(null);
             add('hand', { results });
+          }}
+        />
+      )}
+      {sheet === 'hand' && gameType === 'rummy21' && (
+        <Rummy21Sheet
+          rules={game.rules as unknown as Rummy21Rules}
+          players={players}
+          n={count + 1}
+          onCancel={() => setSheet(null)}
+          onSave={(payload) => {
+            setSheet(null);
+            add('round', payload);
           }}
         />
       )}
@@ -1345,5 +1387,210 @@ function History({
         </table>
       </div>
     </section>
+  );
+}
+
+/* ---------- 21-card Rummy ---------- */
+
+type R21Payload = {
+  winnerId: string;
+  points: Record<string, number>;
+  dropped: string[];
+  bonus: Record<string, number>;
+};
+
+/** Three steps: who won → everyone else's points (drop / middle / full / number) → value cards & marriages. */
+function Rummy21Sheet({
+  rules,
+  players,
+  n,
+  onSave,
+  onCancel,
+}: {
+  rules: Rummy21Rules;
+  players: GamePlayer[];
+  n: number;
+  onSave: (p: R21Payload) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [winner, setWinner] = useState<string | null>(null);
+  const [pts, setPts] = useState<Record<string, string>>({});
+  const [kind, setKind] = useState<Record<string, 'drop' | 'middleDrop' | null>>({});
+  const [bonus, setBonus] = useState<Record<string, string>>({});
+  const others = players.filter((p) => p.id !== winner);
+  const dropped = others.filter((p) => kind[p.id]).map((p) => p.id);
+  const inRound = players.filter((p) => !dropped.includes(p.id));
+  const ptsOk = others.every((p) => {
+    const v = pts[p.id];
+    return (
+      v !== undefined &&
+      v !== '' &&
+      Number.isInteger(Number(v)) &&
+      Number(v) >= 0 &&
+      Number(v) <= rules.fullCount
+    );
+  });
+  const bonusOk = Object.values(bonus).every(
+    (v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 5000),
+  );
+  const setPreset = (pid: string, k: 'drop' | 'middleDrop' | 'fullCount') => {
+    setPts((x) => ({ ...x, [pid]: String(rules[k]) }));
+    setKind((x) => ({ ...x, [pid]: k === 'fullCount' ? null : k }));
+  };
+
+  function save() {
+    if (!winner) return;
+    onSave({
+      winnerId: winner,
+      points: Object.fromEntries(others.map((p) => [p.id, Number(pts[p.id])])),
+      dropped,
+      bonus: Object.fromEntries(
+        inRound
+          .filter((p) => bonus[p.id] && Number(bonus[p.id]) > 0)
+          .map((p) => [p.id, Number(bonus[p.id])]),
+      ),
+    });
+  }
+
+  return (
+    <Sheet title={t('round.title', { n })} onCancel={onCancel}>
+      <p className="fine">{t('table.r21Step', { step, total: 3 })}</p>
+      {step === 1 && (
+        <>
+          <h3 className="step-title">{t('round.step1')}</h3>
+          <div className="tiles">
+            {players.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`tile${winner === p.id ? ' on' : ''}`}
+                aria-pressed={winner === p.id}
+                onClick={() => setWinner(p.id)}
+              >
+                {p.displayName}
+              </button>
+            ))}
+          </div>
+          <button
+            className="btn primary"
+            type="button"
+            disabled={!winner}
+            onClick={() => setStep(2)}
+          >
+            {t('table.nextStep')}
+          </button>
+        </>
+      )}
+      {step === 2 && (
+        <>
+          <h3 className="step-title">{t('table.r21Points')}</h3>
+          {others.map((p) => (
+            <div key={p.id} className="card stack tight">
+              <div className="row">
+                <strong>{p.displayName}</strong>
+                <input
+                  className="num"
+                  inputMode="numeric"
+                  aria-label={t('table.pointsFor', { name: p.displayName })}
+                  value={pts[p.id] ?? ''}
+                  onChange={(e) => {
+                    setPts((x) => ({ ...x, [p.id]: e.target.value }));
+                    setKind((x) => ({ ...x, [p.id]: null }));
+                  }}
+                />
+              </div>
+              <div className="chips wrap">
+                {(['drop', 'middleDrop', 'fullCount'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`chip small${
+                      (
+                        k === 'fullCount'
+                          ? !kind[p.id] && pts[p.id] === String(rules.fullCount)
+                          : kind[p.id] === k
+                      )
+                        ? ' on'
+                        : ''
+                    }`}
+                    onClick={() => setPreset(p.id, k)}
+                  >
+                    {t(`round.${k}`)} {rules[k]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="row">
+            <button className="btn link" type="button" onClick={() => setStep(1)}>
+              ← {t('common.back')}
+            </button>
+            <button
+              className="btn primary"
+              type="button"
+              disabled={!ptsOk}
+              onClick={() => setStep(3)}
+            >
+              {t('table.nextStep')}
+            </button>
+          </div>
+        </>
+      )}
+      {step === 3 && (
+        <>
+          <h3 className="step-title">{t('table.r21Bonus')}</h3>
+          <p className="fine">{t('table.r21BonusHelp')}</p>
+          {inRound.map((p) => (
+            <div key={p.id} className="card stack tight">
+              <div className="row">
+                <strong>{p.displayName}</strong>
+                <input
+                  className="num"
+                  inputMode="numeric"
+                  placeholder="0"
+                  aria-label={t('table.bonusFor', { name: p.displayName })}
+                  value={bonus[p.id] ?? ''}
+                  onChange={(e) => setBonus((x) => ({ ...x, [p.id]: e.target.value }))}
+                />
+              </div>
+              <div className="chips wrap">
+                {RUMMY21_BONUS_PRESETS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={`chip small${bonus[p.id] === String(v) ? ' on' : ''}`}
+                    onClick={() =>
+                      setBonus((x) => ({ ...x, [p.id]: x[p.id] === String(v) ? '' : String(v) }))
+                    }
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {dropped.length > 0 && (
+            <p className="small muted">
+              {t('table.r21DroppedNoBonus', {
+                names: players
+                  .filter((p) => dropped.includes(p.id))
+                  .map((p) => p.displayName)
+                  .join(', '),
+              })}
+            </p>
+          )}
+          <div className="row">
+            <button className="btn link" type="button" onClick={() => setStep(2)}>
+              ← {t('common.back')}
+            </button>
+            <button className="btn primary" type="button" disabled={!bonusOk} onClick={save}>
+              {t('round.save')}
+            </button>
+          </div>
+        </>
+      )}
+    </Sheet>
   );
 }

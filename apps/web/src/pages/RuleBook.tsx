@@ -70,6 +70,9 @@ export function RuleBook({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
  * The flip turns the card to its edge, swaps sides, then turns it back — so each side keeps
  * its own height. People who prefer less motion get an instant swap.
  */
+/** Games that have a picture guide (public/rules/<game>.webp). */
+const PICTURES = new Set(['rummy13', 'rummy7', 'poker', 'blackjack', 'spades']);
+
 function FlipCard({ game, title, back }: { game: string; title: string; back: React.ReactNode }) {
   const { t } = useTranslation();
   const [side, setSide] = useState<'picture' | 'rules'>('picture');
@@ -97,6 +100,14 @@ function FlipCard({ game, title, back }: { game: string; title: string; back: Re
     if (reduce) setSide((x) => (x === 'picture' ? 'rules' : 'picture'));
     else if (phase === 'idle') setPhase('out');
   }
+
+  if (!PICTURES.has(game))
+    return (
+      <section className="stack" ref={ref}>
+        <h3 className="heading small-heading">{title}</h3>
+        {back}
+      </section>
+    );
 
   const toggle = (
     <button

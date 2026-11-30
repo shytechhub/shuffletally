@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENGINES, poker, blackjack, spades, scoreHand, type AnyEvent } from '../src/index';
+import { ENGINES, poker, blackjack, spades, scoreHand, rummy21, type AnyEvent } from '../src/index';
 
 let n = 0;
 const ev = (type: string, payload: Record<string, unknown>): AnyEvent => ({
@@ -16,6 +16,7 @@ test('registry has every game', () => {
     'blackjack',
     'poker',
     'rummy13',
+    'rummy21',
     'rummy7',
     'spades',
   ]);
@@ -217,4 +218,34 @@ test('poker style: defaults to holdem, keeps a known style, rejects others', () 
   assert.equal(poker.sanitize({}, 'cash', ['a', 'b'])?.style, 'holdem');
   assert.equal(poker.sanitize({ style: 'omaha' }, 'cash', ['a', 'b'])?.style, 'omaha');
   assert.equal(poker.sanitize({ style: 'strip' }, 'cash', ['a', 'b'])?.style, 'holdem');
+});
+
+test('21-card rummy: penalties to the winner, value points from everyone still in', () => {
+  const r = rummy21.defaults('points'); // pointValue 10, drop 30
+  const P = ['a', 'b', 'c', 'd'];
+  const round = {
+    winnerId: 'a',
+    points: { b: 40, c: 30, d: 120 },
+    dropped: ['c'],
+    bonus: { b: 100 }, // b holds a marriage: collects 100 from a and d (c dropped)
+  };
+  const fresh = rummy21.compute(r, P, []);
+  assert.equal(rummy21.validate(r, P, fresh, 'round', round), null);
+  const s = rummy21.compute(r, P, [ev('round', round)]);
+  assert.deepEqual(s.totals, { a: 0, b: 40, c: 30, d: 120 });
+  // a: +190 pts from losers, -100 to b  -> +90 pts -> 900
+  // b: -40, +200 bonus -> +160 -> 1600; c: -30 -> -300; d: -120, -100 -> -220 -> -2200
+  assert.deepEqual(s.nets, { a: 900, b: 1600, c: -300, d: -2200 });
+  assert.equal(
+    Object.values(s.nets).reduce((x, y) => x + y, 0),
+    0,
+  );
+  assert.equal(
+    rummy21.validate(r, P, fresh, 'round', { ...round, bonus: { c: 50 } }),
+    'invalid_player',
+  );
+  assert.equal(
+    rummy21.validate(r, P, fresh, 'round', { ...round, points: { b: 500, c: 30, d: 1 } }),
+    'invalid_points',
+  );
 });

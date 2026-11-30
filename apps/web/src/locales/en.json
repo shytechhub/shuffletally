@@ -12,7 +12,8 @@
     "rummy7": "7-Card Rummy",
     "poker": "Poker",
     "blackjack": "Blackjack",
-    "spades": "Spades"
+    "spades": "Spades",
+    "rummy21": "21-Card Rummy"
   },
   "status": {
     "checking": "Checking server…",
@@ -238,7 +239,8 @@
     "colors": "Game colours",
     "colorsHelp": "Saved as soon as you tap — every game of this kind in this group uses them.",
     "colorsSaving": "Saving…",
-    "colorsSaved": "✓ Saved for this game in this group."
+    "colorsSaved": "✓ Saved for this game in this group.",
+    "r21Preview": "A 100-point loss is worth {{amount}} (score only)."
   },
   "rules": {
     "drop": "First drop",
@@ -371,12 +373,15 @@
       "blackjack_one": "{{count}} hand",
       "blackjack_other": "{{count}} hands",
       "spades_one": "{{count}} hand",
-      "spades_other": "{{count}} hands"
+      "spades_other": "{{count}} hands",
+      "rummy21_one": "{{count}} round",
+      "rummy21_other": "{{count}} rounds"
     },
     "subtitle": {
       "poker": "{{style}} · Cash game",
       "blackjack": "Hand {{n}}",
-      "spades": "Hand {{n}}"
+      "spades": "Hand {{n}}",
+      "rummy21": "Round {{n}}"
     },
     "after": "after {{unit}}",
     "watching_one": "{{count}} watching",
@@ -462,7 +467,17 @@
     "statInPlay": "In play",
     "statBuyIn": "Buy-in",
     "statPlaying": "Playing",
-    "recount": "Fix final chips"
+    "recount": "Fix final chips",
+    "r21Hint": "Lower points are better",
+    "r21Step": "Step {{step}} of {{total}}",
+    "r21Points": "Points for everyone else",
+    "pointsFor": "Points for {{name}}",
+    "r21Bonus": "Value cards & marriages (optional)",
+    "r21BonusHelp": "Points a player shows for value cards (10 / 30 / 50) or marriages (100 / 300 / 500). They collect it from every other player still in this round.",
+    "bonusFor": "Value points for {{name}}",
+    "r21DroppedNoBonus": "{{names}} dropped — no value points this round.",
+    "r21DropMark": "(drop)",
+    "nextStep": "Next"
   },
   "notes": {
     "title": "Notifications",
@@ -671,6 +686,44 @@
             "items": [
               "Enter bids, then tricks — they must add up to 13.",
               "Settle up uses the point difference times your point value."
+            ]
+          }
+        ]
+      },
+      "rummy21": {
+        "title": "21-Card Rummy (Indian)",
+        "sections": [
+          {
+            "h": "The game",
+            "items": [
+              "2 to 5 players, three decks with their printed jokers, 21 cards each.",
+              "A cut joker is turned up; every card of that rank is a joker. The same-suit cards one above and one below it are value cards too.",
+              "Draw one, discard one. Declare when you can show three pure sequences with everything else in sets or sequences — or 8 dublees (pairs of the same card), or 3 tunnelas (three of the same card)."
+            ]
+          },
+          {
+            "h": "Value cards & marriages",
+            "items": [
+              "Value cards: the cut joker and the cards just above and below it in the same suit.",
+              "Holding them is worth points: 1 card 10, 2 cards 30, 3 cards 50 (house rules vary).",
+              "A marriage is the three together (lower, cut, upper) in one suit: 1 marriage 100, 2 marriages 300, 3 marriages 500.",
+              "The holder collects these points from every other player who didn’t drop."
+            ]
+          },
+          {
+            "h": "Points (lower is better)",
+            "items": [
+              "Winner of the round: 0.",
+              "Drop: 30. Middle drop: 70. Full count: 120.",
+              "With three pure sequences shown, you only count cards that aren’t arranged."
+            ]
+          },
+          {
+            "h": "How ShuffleTally keeps score",
+            "items": [
+              "Each round: pick the winner, enter everyone else’s points, then any value-card or marriage points.",
+              "Settle up = (points × point value), with value points paid by everyone still in the round.",
+              "Every number above is a house rule you can change."
             ]
           }
         ]

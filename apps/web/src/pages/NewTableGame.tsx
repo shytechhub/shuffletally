@@ -10,6 +10,7 @@ import {
   type GroupDetail,
   type GroupTheme,
   type PokerRules,
+  type Rummy21Rules,
   type SpadesRules,
 } from '@shuffletally/shared';
 import { api, ApiError, type Me } from '../lib/api';
@@ -23,8 +24,8 @@ import { Footer } from '../components/Footer';
 import { RulesLink } from '../components/RulesLink';
 import { NewGame } from './NewGame';
 
-type TableGame = 'poker' | 'blackjack' | 'spades';
-type Rules = PokerRules | BlackjackRules | SpadesRules;
+type TableGame = 'poker' | 'blackjack' | 'spades' | 'rummy21';
+type Rules = PokerRules | BlackjackRules | SpadesRules | Rummy21Rules;
 
 /** /groups/:id/new/:game — Rummy keeps its own setup page; the other games use this one. */
 export function NewGameRoute(props: { me: Me; onSignOut: () => void }) {
@@ -217,6 +218,36 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
                 on={bj.allowSurrender}
                 onChange={(v) => patch({ allowSurrender: v })}
               />
+            </>
+          )}
+          {game === 'rummy21' && (
+            <>
+              <Num
+                label={t('rules.drop')}
+                value={(rules as Rummy21Rules).drop}
+                onChange={(v) => patch({ drop: v })}
+              />
+              <Num
+                label={t('rules.middleDrop')}
+                value={(rules as Rummy21Rules).middleDrop}
+                onChange={(v) => patch({ middleDrop: v })}
+              />
+              <Num
+                label={t('rules.fullCount')}
+                value={(rules as Rummy21Rules).fullCount}
+                onChange={(v) => patch({ fullCount: v })}
+              />
+              <Money
+                label={t('rules.pointValue')}
+                value={(rules as Rummy21Rules).pointValue}
+                cur={cur}
+                onChange={(v) => patch({ pointValue: v })}
+              />
+              <p className="muted small">
+                {t('newGame.r21Preview', {
+                  amount: formatAmount((rules as Rummy21Rules).pointValue * 100, cur),
+                })}
+              </p>
             </>
           )}
           {game === 'spades' && (

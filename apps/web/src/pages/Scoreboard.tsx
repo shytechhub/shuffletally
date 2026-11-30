@@ -80,7 +80,8 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
 
   const { viewers } = useLive(gameId, () => void refresh());
   useGroupTheme(detail?.game.theme);
-  const isRummy = !detail || detail.game.gameType.startsWith('rummy');
+  const isRummy =
+    !detail || detail.game.gameType === 'rummy13' || detail.game.gameType === 'rummy7';
 
   function add(type: string, payload: Record<string, unknown>) {
     enqueue(gameId, type as PendingEvent['type'], payload);
