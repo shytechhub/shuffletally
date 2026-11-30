@@ -395,7 +395,7 @@
     "undoCashout": "Remove {{name}}’s cash-out of {{amount}}.",
     "undoHand": "Remove the last hand from the tally.",
     "stillIn": "{{n}} of {{total}} still playing",
-    "pokerHint": "Tap a player to rebuy, cash out or fix an entry.",
+    "pokerHint": "Tap a player to rebuy, cash out or see their history.",
     "left": "Left",
     "inFor_one": "In for {{amount}}",
     "inFor_other": "In for {{amount}} · {{count}} buy-ins",
@@ -420,7 +420,7 @@
     "remove": "Remove",
     "noEntries": "No rebuys or cash-outs yet.",
     "historyHelp": "Tapped the wrong player? Remove the entry here — everyone at the table sees the change.",
-    "seeEntries": "See entries"
+    "history": "History"
   },
   "notes": {
     "title": "Notifications",

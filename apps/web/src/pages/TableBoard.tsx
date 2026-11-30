@@ -664,7 +664,7 @@ function PokerCard({
         )}
         {!locked && (
           <span className={`chev${open ? ' open' : ''}`} aria-hidden="true">
-            ›
+            ⌄
           </span>
         )}
       </button>
@@ -681,6 +681,9 @@ function PokerCard({
               </button>
               <button className="btn small link" type="button" onClick={onCashOut}>
                 {t('table.fixAmount')}
+              </button>
+              <button className="btn small link" type="button" onClick={onHistory}>
+                {t('table.history')}
               </button>
             </>
           ) : (
@@ -703,14 +706,14 @@ function PokerCard({
                   </button>
                 </>
               )}
+              <button className="btn small link" type="button" onClick={onHistory}>
+                {t('table.history')}
+              </button>
               <button className="btn small secondary push-right" type="button" onClick={onCashOut}>
                 {t('table.cashOut')}
               </button>
             </>
           )}
-          <button className="btn small link history-link" type="button" onClick={onHistory}>
-            {t('table.seeEntries')}
-          </button>
         </div>
       )}
     </div>

@@ -1084,11 +1084,16 @@ a.group-card:hover {
   color: var(--muted);
   transition: transform 0.15s ease;
 }
+.chev {
+  line-height: 1;
+  margin-top: -0.4rem;
+}
 .chev.open {
-  transform: rotate(90deg);
+  transform: rotate(180deg);
+  margin-top: 0.4rem;
 }
 .card-actions {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding-top: 0.6rem;
   border-top: 1px solid var(--border);
 }
@@ -1096,4 +1101,10 @@ a.group-card:hover {
   flex-basis: 100%;
   text-align: left;
   padding-left: 0;
+}
+.card-actions .btn.small {
+  padding: 0.35rem 0.6rem;
+}
+.card-actions .btn.small.link {
+  padding: 0.35rem 0.45rem;
 }
