@@ -26,3 +26,8 @@ Agreed with Sam while tuning Rummy (Nov 2026). **Every game page follows these.*
 - Pause/resume, undo (as a logged void event), offline outbox, idempotent events.
 - Wording rules (doc 04): no gambling words; "Settle up (points)"; no-money footer on every page.
 - All text in locale files.
+
+## Selected chips (players, options)
+- Selected = **accent outline (1.5px) + faint accent tint (14%)**, normal text colour. Never a solid fill.
+- Seat numbers sit in a small filled accent circle inside the chip.
+- Solid accent stays reserved for commit buttons (Start game, Save hand).

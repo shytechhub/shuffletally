@@ -476,17 +476,20 @@ a.group-card:hover {
   font-size: 13px;
 }
 .chip.on {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
+  /* Selected = outlined + faint tint. Solid accent is only for commit buttons (UI-PATTERNS). */
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+  border: 1.5px solid var(--accent);
+  font-weight: 600;
 }
 .chip.add {
   border-style: dashed;
   color: var(--muted);
 }
 .chip .seat {
-  background: var(--on-accent);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
   border-radius: 999px;
   width: 20px;
   height: 20px;
