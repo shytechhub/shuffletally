@@ -224,7 +224,6 @@
   },
   "round": {
     "title": "Round {{n}}",
-    "whoDeclared": "Who declared? (winner gets 0)",
     "drop": "Drop",
     "middleDrop": "Mid",
     "fullCount": "Full",
@@ -232,7 +231,14 @@
     "help": "Enter each player's penalty points (0–{{max}}).",
     "save": "Save round",
     "dropped": "Dropped",
-    "droppedCantWin": "Dropped players can't win this round"
+    "droppedCantWin": "Dropped players can't win this round",
+    "step1": "Who won this round?",
+    "step1Help": "Tap the player who declared (showed a valid hand first). The winner gets 0 points.",
+    "step2": "Points for everyone else",
+    "winner": "Winner",
+    "droppedList": "Dropped this round: {{list}}",
+    "pickWinnerFirst": "Pick the winner first",
+    "fillPoints": "Enter points for everyone"
   },
   "board": {
     "finished": "Finished",

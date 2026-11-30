@@ -56,26 +56,47 @@ export function RoundEntry({ rules, roundNumber, players, onSave, onCancel, draf
           </button>
         </div>
 
-        <h3 className="section-title">{t('round.whoDeclared')}</h3>
-        <div className="chips wrap">
-          {players.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`chip${winner === p.id ? ' on' : ''}`}
-              aria-pressed={winner === p.id}
-              disabled={dropped.has(p.id)}
-              onClick={() => setWinner(p.id)}
-            >
-              {winner === p.id ? '★ ' : ''}
-              {dropped.has(p.id) ? `${t('round.dropped')} · ` : ''}
-              {p.displayName}
-            </button>
-          ))}
+        <div className="step">
+          <h3 className="step-title">
+            <span className="step-no">1</span>
+            {t('round.step1')}
+          </h3>
+          <p className="muted small">{t('round.step1Help')}</p>
         </div>
+        <div className="winner-grid" role="radiogroup" aria-label={t('round.step1')}>
+          {players
+            .filter((p) => !dropped.has(p.id))
+            .map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={winner === p.id}
+                className={`winner-pick${winner === p.id ? ' on' : ''}`}
+                onClick={() => setWinner(p.id)}
+              >
+                <span className="name">{p.displayName}</span>
+                {winner === p.id && <span className="tag">★ {t('round.winner')}</span>}
+              </button>
+            ))}
+        </div>
+        {dropped.size > 0 && (
+          <p className="fine">
+            {t('round.droppedList', {
+              list: players
+                .filter((p) => dropped.has(p.id))
+                .map((p) => `${p.displayName} (${rules[draft[p.id]]})`)
+                .join(', '),
+            })}
+          </p>
+        )}
 
         {winner && (
           <div className="stack">
+            <h3 className="step-title">
+              <span className="step-no">2</span>
+              {t('round.step2')}
+            </h3>
             {others.map((p) => (
               <div key={p.id} className="score-row">
                 <div className="row">
@@ -110,7 +131,7 @@ export function RoundEntry({ rules, roundNumber, players, onSave, onCancel, draf
         )}
 
         <button className="btn primary" type="button" disabled={!valid} onClick={save}>
-          {t('round.save')}
+          {!winner ? t('round.pickWinnerFirst') : valid ? t('round.save') : t('round.fillPoints')}
         </button>
       </div>
     </div>

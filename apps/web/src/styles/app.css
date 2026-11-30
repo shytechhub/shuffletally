@@ -802,3 +802,65 @@ a.group-card:hover {
     animation: none;
   }
 }
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.step-no {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex: none;
+}
+.winner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.winner-pick {
+  font: inherit;
+  min-height: 64px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 8px;
+}
+.winner-pick .name {
+  font-size: 17px;
+  font-weight: 700;
+}
+.winner-pick .tag {
+  font-size: 12px;
+  font-weight: 700;
+}
+.winner-pick.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.winner-pick:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
