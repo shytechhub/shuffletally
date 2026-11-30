@@ -928,3 +928,84 @@ a.group-card:hover {
   letter-spacing: 0;
   font-weight: 500;
 }
+
+/* ---------- Stage 3: table games, live viewers, notifications ---------- */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.bell {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--text);
+}
+.bell svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bell:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.bell-badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--down);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.notes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.note {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  color: inherit;
+  text-decoration: none;
+}
+.note.unread {
+  border-left: 3px solid var(--accent);
+}
+.viewers {
+  white-space: nowrap;
+}
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.team.winner {
+  border-color: var(--accent);
+}
+.tile.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.num-chips .chip {
+  min-width: 2.5rem;
+  justify-content: center;
+}
+.in-round .btn.secondary {
+  width: 100%;
+}

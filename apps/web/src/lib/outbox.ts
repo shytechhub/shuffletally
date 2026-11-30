@@ -8,7 +8,7 @@ import { api, ApiError } from './api';
  */
 export interface PendingEvent {
   clientId: string;
-  type: GameEvent['type'];
+  type: GameEvent['type'] | 'buyin' | 'cashout' | 'hand';
   payload: Record<string, unknown>;
   createdAt: string;
 }

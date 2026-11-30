@@ -8,7 +8,8 @@ import { Welcome } from './pages/Welcome';
 import { CreateGroup } from './pages/CreateGroup';
 import { GroupPage } from './pages/GroupPage';
 import { JoinGroup } from './pages/JoinGroup';
-import { NewGame } from './pages/NewGame';
+import { NewGameRoute } from './pages/NewTableGame';
+import { Notifications } from './pages/Notifications';
 import { Scoreboard } from './pages/Scoreboard';
 
 export function App() {
@@ -39,8 +40,9 @@ export function App() {
         <Route path="/groups/new" element={<CreateGroup {...props} />} />
         <Route path="/groups/:id" element={<GroupPage {...props} />} />
         <Route path="/join/:code" element={<JoinGroup {...props} />} />
-        <Route path="/groups/:id/new/:game" element={<NewGame {...props} />} />
+        <Route path="/groups/:id/new/:game" element={<NewGameRoute {...props} />} />
         <Route path="/games/:gameId" element={<Scoreboard {...props} />} />
+        <Route path="/notifications" element={<Notifications {...props} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

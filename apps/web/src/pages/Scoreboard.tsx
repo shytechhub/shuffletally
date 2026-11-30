@@ -24,8 +24,11 @@ import { Footer } from '../components/Footer';
 import { RoundEntry } from '../components/RoundEntry';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { loadDraft, saveDraft, type Draft, type DropKind } from '../lib/draft';
+import { useLive } from '../lib/useLive';
+import { TableBoard } from './TableBoard';
 
-const POLL_MS = 5000;
+/** Fallback polling; live updates normally arrive over the WebSocket. */
+const POLL_MS = 15000;
 
 export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { t } = useTranslation();
@@ -73,6 +76,21 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
     };
   }, [refresh]);
 
+  const { viewers } = useLive(gameId, () => void refresh());
+  const isRummy = !detail || detail.game.gameType.startsWith('rummy');
+
+  function add(type: string, payload: Record<string, unknown>) {
+    enqueue(gameId, type as PendingEvent['type'], payload);
+    setQueued(pending(gameId));
+    void refresh();
+  }
+  function undoEvent(eventId: string) {
+    if (queued.some((q) => q.clientId === eventId)) {
+      dropPending(gameId, eventId);
+      setQueued(pending(gameId));
+    } else add('void', { eventId });
+  }
+
   const ids = useMemo(() => detail?.players.map((p) => p.id) ?? [], [detail]);
   const names = useMemo(
     () => Object.fromEntries(detail?.players.map((p) => [p.id, p.displayName]) ?? []),
@@ -80,10 +98,10 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
   );
   const state = useMemo(
     () =>
-      detail
+      detail && isRummy
         ? computeRummy(detail.game.rules, ids, [...detail.events, ...asGameEvents(queued)])
         : null,
-    [detail, ids, queued],
+    [detail, ids, queued, isRummy],
   );
 
   if (loadError)
@@ -92,6 +110,22 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
         <TopBar me={me} onSignOut={onSignOut} back="/" />
         <p className="error">{t(`errors.${loadError}`)}</p>
       </main>
+    );
+  if (detail && !isRummy)
+    return (
+      <TableBoard
+        me={me}
+        onSignOut={onSignOut}
+        detail={detail as never}
+        queued={queued}
+        offline={offline}
+        rejected={rejected}
+        now={now}
+        viewers={viewers}
+        add={add}
+        undo={undoEvent}
+        refresh={refresh}
+      />
     );
   if (!detail || !state) return <main className="page center muted">{t('common.loading')}</main>;
 
@@ -147,18 +181,8 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
         }))
     : [];
 
-  function add(type: PendingEvent['type'], payload: Record<string, unknown>) {
-    enqueue(gameId, type, payload);
-    setQueued(pending(gameId));
-    void refresh();
-  }
-
   function undoLast() {
-    if (!lastRound) return;
-    if (queued.some((q) => q.clientId === lastRound.eventId)) {
-      dropPending(gameId, lastRound.eventId);
-      setQueued(pending(gameId));
-    } else add('void', { eventId: lastRound.eventId });
+    if (lastRound) undoEvent(lastRound.eventId);
   }
 
   async function toggleLine(id: string, settled: boolean) {
@@ -236,6 +260,9 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
             <span className="muted">
               · {t('board.started', { time: timeOfDay(game.startedAt) })}
             </span>
+            {viewers > 1 && (
+              <span className="muted viewers">· {t('table.watching', { count: viewers })}</span>
+            )}
             <span className="clock">{clock(played)}</span>
           </>
         )}

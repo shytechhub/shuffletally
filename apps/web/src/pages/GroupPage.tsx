@@ -28,7 +28,6 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState<string | null>(null);
-  const [gameNote, setGameNote] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const isAdmin = group?.role === 'admin';
 
@@ -99,18 +98,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                 </span>
               </Link>
             ))}
-            <GameTiles
-              onPick={(g) =>
-                g === 'rummy13' || g === 'rummy7'
-                  ? navigate(`/groups/${id}/new/${g}`)
-                  : setGameNote(t('play.comingSoon', { game: t(`games.${g}`) }))
-              }
-            />
-            {gameNote && (
-              <p className="hint" role="status">
-                {gameNote}
-              </p>
-            )}
+            <GameTiles onPick={(g) => navigate(`/groups/${id}/new/${g}`)} />
           </section>
 
           {past.length > 0 && (

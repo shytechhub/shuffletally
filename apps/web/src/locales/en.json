@@ -88,11 +88,18 @@
     "invalid_winner": "Pick who declared.",
     "rejoin_not_allowed": "Rejoining isn't possible now (needs 3+ players still in).",
     "no_free_games": "This group has used its free games. Group passes are coming soon.",
-    "player_count": "Pick the right number of players.",
+    "player_count": "Check how many players are picked.",
     "invalid_rules": "Check the house rules.",
     "game_not_available": "That game isn't available yet.",
     "invalid_variant": "Pick a game type.",
-    "game_paused": "This game is paused. Resume it to add scores."
+    "game_paused": "This game is paused. Resume it to add scores.",
+    "cashout_missing": "Everyone needs a cash-out amount before the game can end.",
+    "rebuy_not_allowed": "Rebuys are off for this game.",
+    "tricks_must_total_13": "Tricks must add up to 13.",
+    "missing_result": "Pick a result for every player.",
+    "invalid_outcome": "That result isn’t allowed in this game.",
+    "invalid_amount": "Check the amount.",
+    "invalid_player": "That player isn’t in this game."
   },
   "currency": {
     "USD": "US Dollar",
@@ -191,12 +198,18 @@
     "points": "Points",
     "pool": "Pool",
     "deals": "Deals",
-    "null": ""
+    "null": "",
+    "cash": "Cash game",
+    "bank": "Player bank",
+    "partners": "Partners"
   },
   "variantHelp": {
     "points": "Every round, each player's penalty points go to the round winner. Settle up at the end using the value of a point.",
     "pool": "Penalty points add up; you're out at the pool limit. Last player in takes the pool of entries. Out players can rejoin (while 3+ are still in).",
-    "deals": "A fixed number of deals. Each deal's penalty points go to its winner; lowest total wins."
+    "deals": "A fixed number of deals. Each deal's penalty points go to its winner; lowest total wins.",
+    "cash": "Everyone buys in with play money. Rebuys add to what you put in; at the end, enter the chips each player has left.",
+    "bank": "One player is the bank. Enter each hand: win, lose, push or blackjack. The bank takes the other side of every bet.",
+    "partners": "Four players, two teams sitting opposite each other. Bid, then count tricks. First team to the target wins."
   },
   "newGame": {
     "variant": "Game type",
@@ -210,7 +223,10 @@
     "joinIt": "Open that game",
     "table2": "Start Table 2",
     "start": "Start game",
-    "paused": "A paused {{game}} game exists in this group — resume it, or start a new table."
+    "paused": "A paused {{game}} game exists in this group — resume it, or start a new table.",
+    "playersExact": "Who's playing · {{n}} of {{count}}",
+    "spadesSeats": "Tap in seating order around the table. Seats 1 & 3 are Team A, seats 2 & 4 are Team B.",
+    "spadesPreview": "A 100-point win is worth {{amount}} (score only)."
   },
   "rules": {
     "drop": "First drop",
@@ -220,7 +236,17 @@
     "entry": "Entry per player",
     "allowRejoin": "Allow rejoin",
     "pointValue": "Value of 1 point",
-    "deals": "Number of deals"
+    "deals": "Number of deals",
+    "buyIn": "Buy-in",
+    "allowRebuy": "Allow rebuys",
+    "bank": "Bank",
+    "bet": "Usual bet",
+    "blackjackPays": "Blackjack pays",
+    "allowSurrender": "Allow surrender",
+    "target": "Play to",
+    "nilBonus": "Nil bonus",
+    "bagLimit": "Bags before penalty",
+    "bagPenalty": "Bag penalty"
   },
   "round": {
     "title": "Round {{n}}",
@@ -299,5 +325,86 @@
     "pauseInstead": "Pause instead (resume later)",
     "endNote": "After ending, no more rounds can be added. Want to continue another day? Pause instead.",
     "undoLine": "{{name}}: {{points}} points (total {{from}} → {{to}})"
+  },
+  "bj": {
+    "win": "Win",
+    "lose": "Lose",
+    "push": "Push",
+    "blackjack": "Blackjack",
+    "doubleWin": "Double win",
+    "doubleLose": "Double loss",
+    "surrender": "Surrender",
+    "out": "Sat out"
+  },
+  "table": {
+    "unit": {
+      "poker_one": "{{count}} entry",
+      "poker_other": "{{count}} entries",
+      "blackjack_one": "{{count}} hand",
+      "blackjack_other": "{{count}} hands",
+      "spades_one": "{{count}} hand",
+      "spades_other": "{{count}} hands"
+    },
+    "subtitle": {
+      "poker": "Cash game",
+      "blackjack": "Hand {{n}}",
+      "spades": "Hand {{n}}"
+    },
+    "after": "after {{unit}}",
+    "watching_one": "{{count}} watching",
+    "watching_other": "{{count}} watching",
+    "bankIs": "{{name}} is the bank",
+    "bank": "Bank",
+    "toWin": "First team to {{n}}",
+    "addHand": "Add hand {{n}}",
+    "handTitle": "Hand {{n}}",
+    "hands": "Hands",
+    "team": "Team {{team}}",
+    "bags_one": "{{count}} bag",
+    "bags_other": "{{count}} bags",
+    "nil": "Nil",
+    "bid": "bid",
+    "stepBids": "1 · Bids",
+    "stepTricks": "2 · Tricks taken",
+    "tricksTotal": "{{n}} of 13 tricks",
+    "next": "Next: tricks",
+    "saveHand": "Save hand",
+    "inPlay": "{{amount}} in play",
+    "buyInIs": "Buy-in {{amount}}",
+    "rebuy": "Rebuy",
+    "whoRebuys": "Who is buying back in?",
+    "amount": "Amount",
+    "saveRebuy": "Save rebuy",
+    "cashOut": "Cash out",
+    "cashOutHelp": "Enter the chips each player finished with. You can update these until the game ends.",
+    "in": "in {{amount}}",
+    "chipsFor": "Chips for {{name}}",
+    "bankCheck": "Counted {{counted}} of {{inPlay}}.",
+    "bankOff": "The difference is shared equally when the game ends.",
+    "saveCashOut": "Save cash-outs",
+    "cashOutFirst": "Enter cash-outs",
+    "buyIns_one": "{{count}} buy-in",
+    "buyIns_other": "{{count}} buy-ins",
+    "stillPlaying": "Still playing",
+    "cashedOut": "Cashed out {{amount}}",
+    "bjHelp": "Pick a result for each player. The bank wins or loses the opposite.",
+    "bet": "Bet",
+    "undoTitle": "Undo the last entry?",
+    "undoRebuy": "Remove {{name}}’s rebuy of {{amount}}.",
+    "undoCashout": "Remove {{name}}’s cash-out of {{amount}}.",
+    "undoHand": "Remove the last hand from the tally."
+  },
+  "notes": {
+    "title": "Notifications",
+    "empty": "Nothing yet. You’ll see game starts and results here.",
+    "bellUnread_one": "Notifications, {{count}} new",
+    "bellUnread_other": "Notifications, {{count}} new",
+    "game_started": "{{by}} started {{game}} in {{group}}.",
+    "game_finished_up": "{{game}} in {{group}} finished. You’re up {{net}}.",
+    "game_finished_down": "{{game}} in {{group}} finished. You’re down {{net}}.",
+    "game_finished_even": "{{game}} in {{group}} finished. You broke even.",
+    "name_claimed": "{{name}} joined {{group}} and claimed their name.",
+    "member_joined": "{{name}} joined {{group}}.",
+    "unsettled_reminder": "{{game}} in {{group}} still has unsettled lines."
   }
 }
