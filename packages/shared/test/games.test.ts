@@ -162,3 +162,34 @@ test('void and pause do not affect scores in any engine', () => {
   );
   assert.equal(s.boughtIn.a, 2000);
 });
+
+test('poker: rebuys off still allows sitting back down after cashing out', () => {
+  const r = { ...poker.defaults('cash'), allowRebuy: false };
+  const P2 = ['a', 'b'];
+  const fresh = poker.compute(r, P2, []);
+  assert.equal(
+    poker.validate(r, P2, fresh, 'buyin', { playerId: 'a', amount: 2000 }),
+    'rebuy_not_allowed',
+  );
+  const left = poker.compute(r, P2, [ev('cashout', { playerId: 'a', amount: 500 })]);
+  assert.equal(poker.validate(r, P2, left, 'buyin', { playerId: 'a', amount: 2000 }), null);
+});
+
+test('poker: cashing out, coming back and cashing out again keeps both cash-outs', () => {
+  const r = poker.defaults('cash'); // buy-in 2000
+  const s = poker.compute(
+    r,
+    ['a', 'b'],
+    [
+      ev('cashout', { playerId: 'a', amount: 3500 }),
+      ev('buyin', { playerId: 'a', amount: 2000 }),
+      ev('cashout', { playerId: 'a', amount: 0 }),
+      ev('cashout', { playerId: 'b', amount: 2500 }),
+    ],
+  );
+  assert.equal(s.cashOut.a, 3500); // 3500 + 0
+  assert.equal(s.boughtIn.a, 4000);
+  assert.equal(s.bankDiff, 0); // 6000 out vs 6000 in
+  assert.equal(s.nets.a, -500);
+  assert.equal(s.nets.b, 500);
+});

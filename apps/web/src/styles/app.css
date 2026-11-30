@@ -1009,3 +1009,23 @@ a.group-card:hover {
 .in-round .btn.secondary {
   width: 100%;
 }
+.card-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+}
+.card-actions .push-right {
+  margin-left: auto;
+}
+.btn.small {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.95rem;
+}
+.player-card.poker.left {
+  opacity: 0.62;
+}

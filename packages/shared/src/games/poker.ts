@@ -19,6 +19,8 @@ export interface PokerState extends BaseState {
   boughtIn: Record<string, number>;
   buyIns: Record<string, number>;
   cashOut: Record<string, number | null>;
+  /** Part of cashOut taken before sitting back down. */
+  banked: Record<string, number>;
   /** Σ cash-out − Σ bought in, once everyone has cashed out (0 = bank balances). */
   bankDiff: number | null;
   allCashedOut: boolean;
@@ -43,17 +45,22 @@ export const poker: Engine<PokerRules, PokerState> = {
     const boughtIn: Record<string, number> = Object.fromEntries(ids.map((p) => [p, rules.buyIn]));
     const buyIns: Record<string, number> = Object.fromEntries(ids.map((p) => [p, 1]));
     const cashOut: Record<string, number | null> = Object.fromEntries(ids.map((p) => [p, null]));
+    /** Chips taken off the table before sitting back down (kept when they buy back in). */
+    const banked: Record<string, number> = Object.fromEntries(ids.map((p) => [p, 0]));
     for (const e of list) {
       const pid = String(e.payload.playerId);
       if (!ids.includes(pid)) continue;
       if (e.type === 'buyin') {
         boughtIn[pid] += Number(e.payload.amount);
         buyIns[pid] += 1;
-        cashOut[pid] = null; // bought back in after cashing out → playing again
+        if (cashOut[pid] !== null) banked[pid] += cashOut[pid] as number; // back in: keep what they took
+        cashOut[pid] = null;
       } else if (e.type === 'cashout') {
         cashOut[pid] = Number(e.payload.amount);
       }
     }
+    // Total taken off the table = earlier cash-outs + the latest one.
+    for (const p of ids) if (cashOut[p] !== null) cashOut[p] = (cashOut[p] as number) + banked[p];
     const allCashedOut = ids.every((p) => cashOut[p] !== null);
     const totalIn = ids.reduce((a, p) => a + boughtIn[p], 0);
     const totalOut = ids.reduce((a, p) => a + (cashOut[p] ?? 0), 0);
@@ -74,6 +81,7 @@ export const poker: Engine<PokerRules, PokerState> = {
       boughtIn,
       buyIns,
       cashOut,
+      banked,
       bankDiff,
       allCashedOut,
       events: list.length,
@@ -84,7 +92,8 @@ export const poker: Engine<PokerRules, PokerState> = {
     const pid = String(payload.playerId ?? '');
     if (!ids.includes(pid)) return 'invalid_player';
     if (type === 'buyin') {
-      if (!rules.allowRebuy) return 'rebuy_not_allowed';
+      // Rebuys off still lets someone who cashed out sit back down.
+      if (!rules.allowRebuy && state.cashOut[pid] === null) return 'rebuy_not_allowed';
       if (!intIn(payload.amount, 1, 100_000_000)) return 'invalid_amount';
       return null;
     }
