@@ -864,3 +864,21 @@ a.group-card:hover {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }
+
+.btn.outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.btn.outline:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.in-round .btn.outline {
+  width: 100%;
+  margin-top: 2px;
+}

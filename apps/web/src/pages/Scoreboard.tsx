@@ -301,10 +301,10 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
                     )}
                   </div>
                 )}
+                <button className="btn outline" type="button" onClick={() => setEntering(true)}>
+                  <span aria-hidden="true">＋</span> {t('board.addScores', { n: roundNo })}
+                </button>
               </div>
-              <button className="btn primary big" type="button" onClick={() => setEntering(true)}>
-                {t('board.addScores', { n: roundNo })}
-              </button>
             </>
           )}
           <div className="row">
