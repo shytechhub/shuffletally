@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useTranslation } from 'react-i18next';
 import type { GroupTheme } from '@shuffletally/shared';
@@ -10,7 +10,9 @@ export function GameColors({
   onChange,
   groupId,
   game,
+  openKey = 0,
 }: {
+  openKey?: number;
   theme: GroupTheme;
   onChange: (t: GroupTheme) => void;
   groupId: string;
@@ -18,6 +20,10 @@ export function GameColors({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // The ⚙ next to the page title bumps openKey: open this section.
+  useEffect(() => {
+    if (openKey) setOpen(true);
+  }, [openKey]);
   const [saved, setSaved] = useState<'saving' | 'saved' | 'error' | null>(null);
   /** Saved straight away for this game type in this group — no need to start a game. */
   async function pick(next: GroupTheme) {
@@ -31,7 +37,7 @@ export function GameColors({
     }
   }
   return (
-    <div className="card game-colors">
+    <div id="game-colors" className="card game-colors">
       <button
         type="button"
         className="card-toggle"

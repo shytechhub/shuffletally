@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   GROUP_NAME_MAX,
@@ -17,7 +17,9 @@ export function GroupSettings({
   group,
   onSaved,
   onPreview,
+  openKey = 0,
 }: {
+  openKey?: number;
   group: GroupDetail;
   onSaved: () => void;
   /** Show colours live while choosing; null = back to the saved ones. */
@@ -26,6 +28,10 @@ export function GroupSettings({
   const { t } = useTranslation();
   const { list } = currencyChoices();
   const [open, setOpen] = useState(false);
+  // The ⚙ next to the page title bumps openKey: open this section.
+  useEffect(() => {
+    if (openKey) setOpen(true);
+  }, [openKey]);
   const [name, setName] = useState(group.name);
   const [currency, setCurrency] = useState<Currency>(group.currency);
   const [busy, setBusy] = useState(false);
@@ -70,14 +76,19 @@ export function GroupSettings({
 
   if (!open) {
     return (
-      <button className="btn secondary" type="button" onClick={() => setOpen(true)}>
+      <button
+        id="group-settings"
+        className="btn secondary"
+        type="button"
+        onClick={() => setOpen(true)}
+      >
         {t('settings.open')}
       </button>
     );
   }
 
   return (
-    <form className="card form" onSubmit={save}>
+    <form id="group-settings" className="card form" onSubmit={save}>
       <h3 className="section-title">{t('settings.title')}</h3>
       <label className="field">
         <span>{t('groups.nameLabel')}</span>

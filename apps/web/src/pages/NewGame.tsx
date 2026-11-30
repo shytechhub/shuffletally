@@ -15,6 +15,7 @@ import { api, ApiError, type Me } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useGroupTheme } from '../lib/useGroupTheme';
 import { GameColors } from '../components/GameColors';
+import { GearButton, jumpTo } from '../components/GearButton';
 import { formatAmount, toMajor, toMinor } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
@@ -27,6 +28,7 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { data } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
   const [theme, setTheme] = useState<GroupTheme | null>(null);
+  const [colorsKey, setColorsKey] = useState(0);
   const [saveDefaults, setSaveDefaults] = useState(true);
   // Pre-fill this group's saved Rummy house rules once.
   const savedRules = group?.houseRules?.[game] as RummyRules | undefined;
@@ -103,9 +105,18 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
       <form className="stack" onSubmit={start}>
         <div className="row">
           <h2 className="heading">{t(`games.${game}`)}</h2>
-          <Link className="rules-link" to={`/rules/${game}`}>
-            ⓘ {t('rulebook.open')}
-          </Link>
+          <span className="title-actions">
+            <Link className="rules-link" to={`/rules/${game}`}>
+              ⓘ {t('rulebook.open')}
+            </Link>
+            <GearButton
+              label={t('newGame.colors')}
+              onClick={() => {
+                setColorsKey((k) => k + 1);
+                jumpTo('game-colors');
+              }}
+            />
+          </span>
         </div>
         <p className="muted">{group.name}</p>
 
@@ -222,7 +233,13 @@ export function NewGame({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           </p>
         )}
         {shownTheme && (
-          <GameColors theme={shownTheme} onChange={setTheme} groupId={id} game={game} />
+          <GameColors
+            theme={shownTheme}
+            onChange={setTheme}
+            groupId={id}
+            game={game}
+            openKey={colorsKey}
+          />
         )}
         <label className="check-row">
           <input

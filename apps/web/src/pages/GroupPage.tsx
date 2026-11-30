@@ -7,6 +7,7 @@ import type { GameSummary, GroupDetail, GroupTheme } from '@shuffletally/shared'
 import type { Me } from '../lib/api';
 import { AddPlayer } from '../components/AddPlayer';
 import { GroupSettings } from '../components/GroupSettings';
+import { GearButton, jumpTo } from '../components/GearButton';
 import { LeaveGroup } from '../components/LeaveGroup';
 import { GameTiles } from '../components/GameTiles';
 import { useApi } from '../lib/useApi';
@@ -22,6 +23,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
   const { data, error, reload } = useApi<{ group: GroupDetail }>(`/groups/${id}`);
   const group = data?.group;
   const [preview, setPreview] = useState<GroupTheme | null>(null);
+  const [settingsKey, setSettingsKey] = useState(0);
   useGroupTheme(preview ?? group);
   const navigate = useNavigate();
   const { data: gamesData } = useApi<{ games: GameSummary[] }>(`/groups/${id}/games`);
@@ -73,7 +75,18 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
       {group && (
         <>
           <header>
-            <h2 className="heading">{group.name}</h2>
+            <div className="title-row">
+              <h2 className="heading">{group.name}</h2>
+              {isAdmin && (
+                <GearButton
+                  label={t('settings.title')}
+                  onClick={() => {
+                    setSettingsKey((k) => k + 1);
+                    jumpTo('group-settings');
+                  }}
+                />
+              )}
+            </div>
             <p className="muted">
               {t('groups.playerCount', { count: group.players.length })} ·{' '}
               {currencySymbol(group.currency)} {t(`currency.${group.currency}`)} ·{' '}
@@ -214,6 +227,7 @@ export function GroupPage({ me, onSignOut }: { me: Me; onSignOut: () => void }) 
                 group={group}
                 onSaved={reload}
                 onPreview={setPreview}
+                openKey={settingsKey}
               />
             )}
             <LeaveGroup groupId={group.id} isAdmin={isAdmin} />
