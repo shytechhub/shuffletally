@@ -61,7 +61,9 @@ export function TableBoard(props: BoardProps) {
   const state = engine.compute(game.rules, ids, events);
   const finished = state.finished as boolean;
   const nets = state.nets as Record<string, number>;
-  const [sheet, setSheet] = useState<'rebuy' | 'cashout' | 'cashoutOne' | 'hand' | null>(null);
+  const [sheet, setSheet] = useState<
+    'rebuy' | 'cashout' | 'cashoutOne' | 'history' | 'hand' | null
+  >(null);
   /** Player the poker rebuy / cash-out sheet is for. */
   const [pokerFor, setPokerFor] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'undo' | 'end' | null>(null);
@@ -283,6 +285,10 @@ export function TableBoard(props: BoardProps) {
                 setPokerFor(p.id);
                 setSheet('cashoutOne');
               }}
+              onHistory={() => {
+                setPokerFor(p.id);
+                setSheet('history');
+              }}
             />
           ) : (
             <div
@@ -468,6 +474,18 @@ export function TableBoard(props: BoardProps) {
           }}
         />
       )}
+      {sheet === 'history' && pokerFor && (
+        <PlayerHistorySheet
+          name={names[pokerFor]}
+          buyIn={(game.rules as unknown as PokerRules).buyIn}
+          startedAt={game.startedAt}
+          entries={scoreEvents.filter((e) => String(e.payload.playerId) === pokerFor)}
+          cur={cur}
+          locked={finished}
+          onRemove={(id) => undo(id)}
+          onCancel={() => setSheet(null)}
+        />
+      )}
       {sheet === 'cashoutOne' && pokerFor && (
         <CashOutOneSheet
           name={names[pokerFor]}
@@ -579,6 +597,7 @@ function PokerCard({
   onRebuy,
   onOtherAmount,
   onCashOut,
+  onHistory,
 }: {
   name: string;
   isMe: boolean;
@@ -593,6 +612,7 @@ function PokerCard({
   onRebuy: (amount: number) => void;
   onOtherAmount: () => void;
   onCashOut: () => void;
+  onHistory: () => void;
 }) {
   const { t } = useTranslation();
   const out = state.cashOut[pid];
@@ -618,12 +638,18 @@ function PokerCard({
         )}
       </div>
       <div className="row small muted">
-        <span>
+        <button
+          type="button"
+          className="linkish"
+          aria-label={t('table.historyFor', { name })}
+          onClick={onHistory}
+        >
           {t('table.inFor', {
             amount: formatAmount(state.boughtIn[pid], cur),
             count: state.buyIns[pid],
-          })}
-        </span>
+          })}{' '}
+          ›
+        </button>
         <span>
           {left
             ? leftAt && finalNet === null
@@ -675,6 +701,80 @@ function PokerCard({
         </div>
       )}
     </div>
+  );
+}
+
+/** Every buy-in and cash-out for one player; any of them can be removed (fixes a wrong tap). */
+function PlayerHistorySheet({
+  name,
+  buyIn,
+  startedAt,
+  entries,
+  cur,
+  locked,
+  onRemove,
+  onCancel,
+}: {
+  name: string;
+  buyIn: number;
+  startedAt: string;
+  entries: AnyEvent[];
+  cur: Currency;
+  locked: boolean;
+  onRemove: (eventId: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState<string | null>(null);
+  return (
+    <Sheet title={t('table.historyTitle', { name })} onCancel={onCancel}>
+      <ul className="stack tight history-list">
+        <li className="card history-row">
+          <span className="grow">
+            {t('table.firstBuyIn', { amount: formatAmount(buyIn, cur) })}
+          </span>
+          <span className="fine">{timeOfDay(startedAt)}</span>
+        </li>
+        {entries.map((e) => (
+          <li key={e.id} className="card history-row">
+            <span className="grow">
+              {e.type === 'buyin'
+                ? t('table.entryRebuy', { amount: formatAmount(Number(e.payload.amount), cur) })
+                : t('table.entryCashout', { amount: formatAmount(Number(e.payload.amount), cur) })}
+            </span>
+            {e.createdAt && <span className="fine">{timeOfDay(e.createdAt)}</span>}
+            {!locked &&
+              (asking === e.id ? (
+                <span className="row tight">
+                  <button className="btn small link" type="button" onClick={() => setAsking(null)}>
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    className="btn small danger-fill"
+                    type="button"
+                    onClick={() => {
+                      setAsking(null);
+                      onRemove(e.id);
+                    }}
+                  >
+                    {t('table.remove')}
+                  </button>
+                </span>
+              ) : (
+                <button
+                  className="btn small link danger"
+                  type="button"
+                  onClick={() => setAsking(e.id)}
+                >
+                  {t('table.remove')}
+                </button>
+              ))}
+          </li>
+        ))}
+      </ul>
+      {entries.length === 0 && <p className="muted small">{t('table.noEntries')}</p>}
+      <p className="fine">{t('table.historyHelp')}</p>
+    </Sheet>
   );
 }
 
