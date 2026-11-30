@@ -1527,3 +1527,17 @@ a.group-card:hover {
   color: var(--up);
   margin-right: 0.25rem;
 }
+.suit-red {
+  color: var(--down);
+}
+.chip.strain {
+  min-width: 3rem;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+.bridge-preview {
+  margin: 0;
+}
+.tile .fine {
+  display: block;
+}

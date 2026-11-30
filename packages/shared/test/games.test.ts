@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENGINES, poker, blackjack, spades, scoreHand, rummy21, type AnyEvent } from '../src/index';
+import {
+  ENGINES,
+  poker,
+  blackjack,
+  spades,
+  scoreHand,
+  rummy21,
+  bridge,
+  bridgeScore,
+  chicagoDeal,
+  type AnyEvent,
+} from '../src/index';
 
 let n = 0;
 const ev = (type: string, payload: Record<string, unknown>): AnyEvent => ({
@@ -14,6 +25,7 @@ const P = ['a', 'b', 'c', 'd'];
 test('registry has every game', () => {
   assert.deepEqual(Object.keys(ENGINES).sort(), [
     'blackjack',
+    'bridge',
     'poker',
     'rummy13',
     'rummy21',
@@ -247,5 +259,54 @@ test('21-card rummy: penalties to the winner, value points from everyone still i
   assert.equal(
     rummy21.validate(r, P, fresh, 'round', { ...round, points: { b: 500, c: 30, d: 1 } }),
     'invalid_points',
+  );
+});
+
+test('bridge scores match standard (duplicate) tables', () => {
+  const c = (level: number, strain: 'C' | 'D' | 'H' | 'S' | 'NT', doubled: 0 | 1 | 2 = 0) => ({
+    level,
+    strain,
+    doubled,
+  });
+  assert.equal(bridgeScore(c(2, 'H'), 8, false), 110); // 2H made: 60 + 50 part-score
+  assert.equal(bridgeScore(c(4, 'S'), 10, false), 420); // game not vul
+  assert.equal(bridgeScore(c(4, 'S'), 11, true), 650); // game vul +1
+  assert.equal(bridgeScore(c(3, 'NT'), 9, false), 400);
+  assert.equal(bridgeScore(c(1, 'NT'), 7, false), 90);
+  assert.equal(bridgeScore(c(5, 'C'), 11, true), 600);
+  assert.equal(bridgeScore(c(6, 'NT'), 12, false), 990); // small slam
+  assert.equal(bridgeScore(c(7, 'S'), 13, true), 2210); // grand slam vul
+  assert.equal(bridgeScore(c(2, 'H', 1), 8, false), 470); // 2HX made = game
+  assert.equal(bridgeScore(c(1, 'S', 1), 8, true), 360); // 1SX +1 vul
+  assert.equal(bridgeScore(c(4, 'H'), 8, true), -200); // down 2 vul
+  assert.equal(bridgeScore(c(4, 'H', 1), 7, false), -500); // 4HX down 3 not vul
+  assert.equal(bridgeScore(c(4, 'H', 1), 6, false), -800); // down 4 not vul
+  assert.equal(bridgeScore(c(3, 'NT', 1), 7, true), -500); // down 2 vul doubled
+  assert.equal(bridgeScore(c(3, 'NT', 2), 7, true), -1000); // redoubled
+});
+
+test('bridge: Chicago vulnerability, dealer rotation, team money', () => {
+  const P = ['n', 'e', 's', 'w'];
+  assert.deepEqual(chicagoDeal(1, P), {
+    number: 1,
+    dealer: 'n',
+    vulnerable: { A: false, B: false },
+  });
+  assert.deepEqual(chicagoDeal(2, P).vulnerable, { A: false, B: true }); // dealer e (EW)
+  assert.deepEqual(chicagoDeal(3, P).vulnerable, { A: true, B: false }); // dealer s (NS)
+  assert.deepEqual(chicagoDeal(4, P).vulnerable, { A: true, B: true });
+  assert.equal(chicagoDeal(5, P).dealer, 'n');
+  const r = bridge.defaults('chicago');
+  const s = bridge.compute(r, P, [
+    ev('hand', { declarer: 'n', level: 4, strain: 'S', doubled: 0, tricks: 10 }), // NS +420 (deal 1 not vul)
+    ev('hand', { declarer: 'e', level: 3, strain: 'NT', doubled: 0, tricks: 8 }), // EW vul down 1: NS +100
+    ev('hand', { passed: true }),
+  ]);
+  assert.deepEqual(s.score, { A: 520, B: 0 });
+  assert.equal(s.next.number, 4);
+  assert.deepEqual(s.nets, { n: 260, s: 260, e: -260, w: -260 });
+  assert.equal(
+    bridge.validate(r, P, s, 'hand', { declarer: 'n', level: 8, strain: 'S', tricks: 9 }),
+    'invalid_contract',
   );
 });

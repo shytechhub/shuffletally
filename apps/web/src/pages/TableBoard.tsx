@@ -20,6 +20,10 @@ import {
   type PokerState,
   type SpadesRules,
   type SpadesState,
+  type BridgeState,
+  type Strain,
+  STRAINS,
+  bridgeScore,
   type Rummy21Rules,
   type Rummy21State,
   RUMMY21_BONUS_PRESETS,
@@ -241,6 +245,13 @@ export function TableBoard(props: BoardProps) {
                   />
                 </>
               )}
+              {gameType === 'bridge' && <BridgeNext state={state as BridgeState} names={names} />}
+              {gameType === 'bridge' && (
+                <AddButton
+                  label={t('table.addDeal', { n: count + 1 })}
+                  onClick={() => setSheet('hand')}
+                />
+              )}
               {gameType === 'rummy21' && (
                 <>
                   <span className="section-title">{t('table.r21Hint')}</span>
@@ -290,6 +301,7 @@ export function TableBoard(props: BoardProps) {
           <span className="muted"> · {t('table.after', { unit })}</span>
         </h3>
         {gameType === 'spades' && <SpadesTeams state={state as SpadesState} names={names} />}
+        {gameType === 'bridge' && <BridgeTeams state={state as BridgeState} names={names} />}
         {ordered.map((p) =>
           gameType === 'poker' ? (
             <PokerCard
@@ -343,6 +355,15 @@ export function TableBoard(props: BoardProps) {
                       {t('table.team', {
                         team: (state as SpadesState).teams.A.includes(p.id) ? 'A' : 'B',
                       })}
+                    </span>
+                  )}
+                  {gameType === 'bridge' && (
+                    <span className="muted small">
+                      {' '}
+                      ·{' '}
+                      {(state as BridgeState).teams.A.includes(p.id)
+                        ? t('table.ns')
+                        : t('table.ew')}
                     </span>
                   )}
                 </span>
@@ -418,6 +439,9 @@ export function TableBoard(props: BoardProps) {
             ),
           }))}
         />
+      )}
+      {gameType === 'bridge' && (state as BridgeState).hands.length > 0 && (
+        <BridgeHistory state={state as BridgeState} names={names} />
       )}
       {gameType === 'spades' && (state as SpadesState).hands.length > 0 && (
         <History
@@ -588,6 +612,17 @@ export function TableBoard(props: BoardProps) {
           onSave={(payload) => {
             setSheet(null);
             add('round', payload);
+          }}
+        />
+      )}
+      {sheet === 'hand' && gameType === 'bridge' && (
+        <BridgeSheet
+          state={state as BridgeState}
+          players={players}
+          onCancel={() => setSheet(null)}
+          onSave={(payload) => {
+            setSheet(null);
+            add('hand', payload);
           }}
         />
       )}
@@ -1591,6 +1626,276 @@ function Rummy21Sheet({
           </div>
         </>
       )}
+    </Sheet>
+  );
+}
+
+/* ---------- Bridge (Chicago) ---------- */
+
+const SUIT: Record<Strain, string> = { C: '♣', D: '♦', H: '♥', S: '♠', NT: 'NT' };
+const RED_STRAIN = new Set<Strain>(['D', 'H']);
+
+function StrainMark({ s }: { s: Strain }) {
+  return <span className={RED_STRAIN.has(s) ? 'suit-red' : undefined}>{SUIT[s]}</span>;
+}
+
+function vulText(t: ReturnType<typeof useTranslation>['t'], v: { A: boolean; B: boolean }) {
+  return v.A && v.B
+    ? t('table.vulBoth')
+    : v.A
+      ? t('table.vulNS')
+      : v.B
+        ? t('table.vulEW')
+        : t('table.vulNone');
+}
+
+function BridgeNext({ state, names }: { state: BridgeState; names: Record<string, string> }) {
+  const { t } = useTranslation();
+  const n = state.next;
+  const inRound = ((n.number - 1) % 4) + 1;
+  return (
+    <div className="stack tight">
+      <span className="section-title">
+        {t('table.dealOfRound', { n: inRound })} · {t('table.dealer', { name: names[n.dealer] })}
+      </span>
+      <span className="small">{vulText(t, n.vulnerable)}</span>
+    </div>
+  );
+}
+
+function BridgeTeams({ state, names }: { state: BridgeState; names: Record<string, string> }) {
+  const { t } = useTranslation();
+  return (
+    <div className="teams">
+      {(['A', 'B'] as const).map((team) => (
+        <div key={team} className={`card team${state.winningTeam === team ? ' winner' : ''}`}>
+          <div className="row">
+            <span className="section-title">{team === 'A' ? t('table.ns') : t('table.ew')}</span>
+            <span className="total">{state.score[team]}</span>
+          </div>
+          <p className="small">{state.teams[team].map((id) => names[id]).join(' & ')}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function BridgeHistory({ state, names }: { state: BridgeState; names: Record<string, string> }) {
+  const { t } = useTranslation();
+  return (
+    <section className="stack">
+      <h3 className="section-title">{t('table.deals')}</h3>
+      <div className="table-wrap">
+        <table className="rounds">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{t('table.contract')}</th>
+              <th scope="col">{t('table.result')}</th>
+              <th scope="col">{t('table.ns')}</th>
+              <th scope="col">{t('table.ew')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...state.hands].reverse().map((h) => (
+              <tr key={h.eventId}>
+                <th scope="row">{h.number}</th>
+                <td>
+                  {h.passed || !h.contract ? (
+                    t('table.passedOut')
+                  ) : (
+                    <>
+                      {h.contract.level}
+                      <StrainMark s={h.contract.strain} />
+                      {h.contract.doubled === 2 ? 'XX' : h.contract.doubled === 1 ? 'X' : ''}{' '}
+                      <span className="muted">{names[h.declarer!]}</span>
+                    </>
+                  )}
+                </td>
+                <td>
+                  {h.result === null
+                    ? '—'
+                    : h.result === 0
+                      ? '='
+                      : h.result > 0
+                        ? `+${h.result}`
+                        : h.result}
+                </td>
+                <td>{h.score.A || ''}</td>
+                <td>{h.score.B || ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+type BridgePayload =
+  | { passed: true }
+  | { declarer: string; level: number; strain: Strain; doubled: 0 | 1 | 2; tricks: number };
+
+/** Declarer → contract (level, strain, double) → tricks taken; live preview of the score. */
+function BridgeSheet({
+  state,
+  players,
+  onSave,
+  onCancel,
+}: {
+  state: BridgeState;
+  players: GamePlayer[];
+  onSave: (p: BridgePayload) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [declarer, setDeclarer] = useState<string | null>(null);
+  const [level, setLevel] = useState<number | null>(null);
+  const [strain, setStrain] = useState<Strain | null>(null);
+  const [doubled, setDoubled] = useState<0 | 1 | 2>(0);
+  const [tricks, setTricks] = useState<number | null>(null);
+  const n = state.next;
+  const dTeam = declarer ? (state.teams.A.includes(declarer) ? 'A' : 'B') : null;
+  const vul = dTeam ? n.vulnerable[dTeam] : false;
+  const ready = declarer && level && strain && tricks !== null;
+  const pts = ready ? bridgeScore({ level: level!, strain: strain!, doubled }, tricks!, vul) : null;
+  const need = level ? level + 6 : null;
+  const teamName = (team: 'A' | 'B') => (team === 'A' ? t('table.ns') : t('table.ew'));
+
+  return (
+    <Sheet title={t('table.dealTitle', { n: n.number })} onCancel={onCancel}>
+      <p className="small muted">
+        {t('table.dealer', { name: players.find((p) => p.id === n.dealer)?.displayName })} ·{' '}
+        {vulText(t, n.vulnerable)}
+      </p>
+      <h3 className="step-title">{t('table.whoDeclared')}</h3>
+      <div className="tiles">
+        {players.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`tile${declarer === p.id ? ' on' : ''}`}
+            aria-pressed={declarer === p.id}
+            onClick={() => setDeclarer(p.id)}
+          >
+            {p.displayName}
+            <span className="fine">
+              {state.teams.A.includes(p.id) ? t('table.ns') : t('table.ew')}
+            </span>
+          </button>
+        ))}
+      </div>
+      <h3 className="step-title">{t('table.contract')}</h3>
+      <div className="chips wrap num-chips" role="radiogroup" aria-label={t('table.level')}>
+        {[1, 2, 3, 4, 5, 6, 7].map((l) => (
+          <button
+            key={l}
+            type="button"
+            role="radio"
+            aria-checked={level === l}
+            className={`chip small${level === l ? ' on' : ''}`}
+            onClick={() => setLevel(l)}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="chips wrap" role="radiogroup" aria-label={t('table.trump')}>
+        {STRAINS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="radio"
+            aria-checked={strain === s}
+            aria-label={t(`table.strain_${s}`)}
+            className={`chip strain${strain === s ? ' on' : ''}`}
+            onClick={() => setStrain(s)}
+          >
+            <StrainMark s={s} />
+          </button>
+        ))}
+      </div>
+      <div className="chips" role="radiogroup" aria-label={t('table.doubling')}>
+        {([0, 1, 2] as const).map((d) => (
+          <button
+            key={d}
+            type="button"
+            role="radio"
+            aria-checked={doubled === d}
+            className={`chip small${doubled === d ? ' on' : ''}`}
+            onClick={() => setDoubled(d)}
+          >
+            {t(`table.dbl_${d}`)}
+          </button>
+        ))}
+      </div>
+      {need && (
+        <>
+          <h3 className="step-title">
+            {t('table.tricksTaken', { team: dTeam ? teamName(dTeam) : '' })}{' '}
+            <span className="muted small">· {t('table.needed', { n: need })}</span>
+          </h3>
+          <div
+            className="chips wrap num-chips"
+            role="radiogroup"
+            aria-label={t('table.tricksTaken', { team: '' })}
+          >
+            {Array.from({ length: 14 }, (_, i) => i).map((i) => (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={tricks === i}
+                className={`chip small${tricks === i ? ' on' : ''}`}
+                onClick={() => setTricks(i)}
+              >
+                {i}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {pts !== null && dTeam && (
+        <p className="card bridge-preview" role="status">
+          <strong>
+            {level}
+            <StrainMark s={strain!} />
+            {doubled === 2 ? 'XX' : doubled === 1 ? 'X' : ''}
+          </strong>{' '}
+          {tricks! - need! === 0
+            ? t('table.made')
+            : tricks! > need!
+              ? t('table.madeOver', { n: tricks! - need! })
+              : t('table.down', { n: need! - tricks! })}{' '}
+          →{' '}
+          <strong>
+            {pts >= 0 ? teamName(dTeam) : teamName(dTeam === 'A' ? 'B' : 'A')} +{Math.abs(pts)}
+          </strong>
+          {vul && <span className="muted small"> · {t('table.vulnerable')}</span>}
+        </p>
+      )}
+      <div className="row">
+        <button className="btn link" type="button" onClick={() => onSave({ passed: true })}>
+          {t('table.passedOutSave')}
+        </button>
+        <button
+          className="btn primary"
+          type="button"
+          disabled={!ready}
+          onClick={() =>
+            ready &&
+            onSave({
+              declarer: declarer!,
+              level: level!,
+              strain: strain!,
+              doubled,
+              tricks: tricks!,
+            })
+          }
+        >
+          {t('table.saveDeal')}
+        </button>
+      </div>
     </Sheet>
   );
 }

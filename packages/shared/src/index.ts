@@ -1,4 +1,12 @@
-export const GAME_TYPES = ['rummy13', 'rummy7', 'rummy21', 'poker', 'blackjack', 'spades'] as const;
+export const GAME_TYPES = [
+  'rummy13',
+  'rummy7',
+  'rummy21',
+  'poker',
+  'blackjack',
+  'spades',
+  'bridge',
+] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export const GAME_SUITS: Record<GameType, string> = {
@@ -8,6 +16,7 @@ export const GAME_SUITS: Record<GameType, string> = {
   poker: '♣',
   blackjack: '♦',
   spades: '♠',
+  bridge: '♥',
 };
 
 export interface HealthResponse {

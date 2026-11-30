@@ -10,6 +10,7 @@ import {
   type GroupDetail,
   type GroupTheme,
   type PokerRules,
+  type BridgeRules,
   type Rummy21Rules,
   type SpadesRules,
 } from '@shuffletally/shared';
@@ -24,8 +25,10 @@ import { Footer } from '../components/Footer';
 import { RulesLink } from '../components/RulesLink';
 import { NewGame } from './NewGame';
 
-type TableGame = 'poker' | 'blackjack' | 'spades' | 'rummy21';
-type Rules = PokerRules | BlackjackRules | SpadesRules | Rummy21Rules;
+type TableGame = 'poker' | 'blackjack' | 'spades' | 'rummy21' | 'bridge';
+/** Four players in two partnerships, seats 1 & 3 vs 2 & 4. */
+const PARTNER_GAMES = new Set(['spades', 'bridge']);
+type Rules = PokerRules | BlackjackRules | SpadesRules | Rummy21Rules | BridgeRules;
 
 /** /groups/:id/new/:game — Rummy keeps its own setup page; the other games use this one. */
 export function NewGameRoute(props: { me: Me; onSignOut: () => void }) {
@@ -79,7 +82,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
       s.includes(pid) ? s.filter((x) => x !== pid) : s.length < limits.max ? [...s, pid] : s,
     );
   const patch = (p: Partial<Rules>) => setRules((r) => ({ ...r, ...p }) as Rules);
-  const enough = game === 'spades' ? seats.length === 4 : seats.length >= limits.min;
+  const enough = PARTNER_GAMES.has(game) ? seats.length === 4 : seats.length >= limits.min;
 
   async function start(e?: FormEvent, newTable = false) {
     e?.preventDefault();
@@ -106,7 +109,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
   }
 
   if (!group) return <main className="page center muted">{t('common.loading')}</main>;
-  const teams = game === 'spades' && seats.length === 4 ? teamsOf(seats) : null;
+  const teams = PARTNER_GAMES.has(game) && seats.length === 4 ? teamsOf(seats) : null;
 
   return (
     <main className="page">
@@ -133,7 +136,7 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
         <p className="fine">{t(`variantHelp.${variant}`)}</p>
 
         <h3 className="section-title">
-          {game === 'spades'
+          {PARTNER_GAMES.has(game)
             ? t('newGame.playersExact', { n: seats.length, count: 4 })
             : t('newGame.players', { n: seats.length, min: limits.min, max: limits.max })}
         </h3>
@@ -158,14 +161,18 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
           </Link>
         </div>
         <p className="fine">
-          {game === 'spades' ? t('newGame.spadesSeats') : t('newGame.seatHelp')}
+          {game === 'bridge'
+            ? t('newGame.bridgeSeats')
+            : game === 'spades'
+              ? t('newGame.spadesSeats')
+              : t('newGame.seatHelp')}
         </p>
         {teams && (
           <p className="small">
-            {t('table.team', { team: 'A' })}:{' '}
+            {game === 'bridge' ? t('table.ns') : t('table.team', { team: 'A' })}:{' '}
             {teams.A.map((x) => group.players.find((p) => p.id === x)?.displayName).join(' & ')}
             {' · '}
-            {t('table.team', { team: 'B' })}:{' '}
+            {game === 'bridge' ? t('table.ew') : t('table.team', { team: 'B' })}:{' '}
             {teams.B.map((x) => group.players.find((p) => p.id === x)?.displayName).join(' & ')}
           </p>
         )}
@@ -218,6 +225,21 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
                 on={bj.allowSurrender}
                 onChange={(v) => patch({ allowSurrender: v })}
               />
+            </>
+          )}
+          {game === 'bridge' && (
+            <>
+              <Money
+                label={t('rules.pointValue')}
+                value={(rules as BridgeRules).pointValue}
+                cur={cur}
+                onChange={(v) => patch({ pointValue: v })}
+              />
+              <p className="muted small">
+                {t('newGame.bridgePreview', {
+                  amount: formatAmount((rules as BridgeRules).pointValue * 620, cur),
+                })}
+              </p>
             </>
           )}
           {game === 'rummy21' && (
