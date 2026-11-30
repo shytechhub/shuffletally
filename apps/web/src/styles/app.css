@@ -1368,3 +1368,16 @@ a.group-card:hover {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+.game-icon {
+  font-family: var(--font-display);
+  flex: 0 0 auto;
+}
+.tile .game-icon {
+  margin-bottom: 0.15rem;
+}
+.tiles .tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
