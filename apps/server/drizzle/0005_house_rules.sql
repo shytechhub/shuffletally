@@ -1,1 +1,1 @@
-ALTER TABLE "groups" ADD COLUMN "house_rules" jsonb DEFAULT '{}'::jsonb NOT NULL;
+ALTER TABLE "groups" ADD COLUMN IF NOT EXISTS "house_rules" jsonb DEFAULT '{}'::jsonb NOT NULL;

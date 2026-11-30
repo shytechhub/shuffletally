@@ -12,7 +12,7 @@ import { attachLive } from './live';
 import { notificationsRouter } from './notifications';
 import { invitePreviewRouter } from './invitePreview';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { db } from './db/client';
+import { db, pool } from './db/client';
 import { loadUser, requireJson } from './auth/session';
 
 const app = express();
@@ -32,12 +32,12 @@ app.use(invitePreviewRouter(staticDir));
  * database migrations right after; API calls wait for them. Set MIGRATE_ON_START=1 to enable.
  */
 let ready: Promise<void> = Promise.resolve();
-let readyError: unknown = null;
-app.use('/api', (_req, res, next) => {
-  if (readyError) return res.status(503).json({ error: 'starting_failed' });
+app.use('/api', (_req, _res, next) => {
+  // Wait for startup migrations; if they failed, keep serving with the schema as it is
+  // (the error is in the log) rather than locking everyone out.
   ready.then(
     () => next(),
-    () => res.status(503).json({ error: 'starting_failed' }),
+    () => next(),
   );
 });
 app.use('/api', requireJson, loadUser);
@@ -70,13 +70,34 @@ if (staticDir) {
 }
 
 if (process.env.MIGRATE_ON_START === '1') {
-  ready = migrate(db, { migrationsFolder: path.resolve(process.cwd(), 'drizzle') })
-    .then(() => console.log('[migrate] done'))
-    .catch((err) => {
-      readyError = err;
-      console.error('[migrate] failed', err);
-      throw err;
-    });
+  ready = (async () => {
+    // Diagnostics: what the database says has been applied.
+    try {
+      const r = await pool.query(
+        `select count(*)::int as n, max(created_at) as last from drizzle.__drizzle_migrations`,
+      );
+      console.log(
+        `[migrate] database has ${r.rows[0].n} migrations on record (last ${r.rows[0].last})`,
+      );
+    } catch {
+      const t = await pool
+        .query(
+          `select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
+        )
+        .catch(() => null);
+      console.warn(
+        `[migrate] no migration record (drizzle.__drizzle_migrations missing); public tables: ${t?.rows[0]?.n ?? '?'}`,
+      );
+    }
+    await migrate(db, { migrationsFolder: path.resolve(process.cwd(), 'drizzle') });
+    console.log('[migrate] done');
+  })().catch((err) => {
+    const e = err as { message?: string; cause?: { message?: string; code?: string } };
+    console.error(
+      `[migrate] FAILED, app keeps running on the current schema. ${e.cause?.code ?? ''} ${e.cause?.message ?? e.message ?? err}`,
+    );
+    throw err;
+  });
   ready.catch(() => undefined);
 }
 const server = app.listen(PORT, '0.0.0.0', () => {
