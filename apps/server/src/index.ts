@@ -10,6 +10,7 @@ import { membersRouter } from './groups/members';
 import { gamesRouter } from './games/routes';
 import { attachLive } from './live';
 import { notificationsRouter } from './notifications';
+import { invitePreviewRouter } from './invitePreview';
 import { loadUser, requireJson } from './auth/session';
 
 const app = express();
@@ -18,6 +19,12 @@ const isProd = config.isProd;
 
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
+const webDist = path.resolve(process.cwd(), '../web/dist');
+const webDistFromRoot = path.resolve(process.cwd(), 'apps/web/dist');
+const staticDir = [webDist, webDistFromRoot].find((d) => fs.existsSync(path.join(d, 'index.html')));
+
+// Public: invite link previews (chat apps fetch these without signing in).
+app.use(invitePreviewRouter(staticDir));
 app.use('/api', requireJson, loadUser);
 
 app.get('/api/health', async (_req, res) => {
@@ -42,9 +49,6 @@ app.use((err: unknown, req: express.Request, res: express.Response, next: expres
 });
 
 // Serve the built web app (production / Replit deploy).
-const webDist = path.resolve(process.cwd(), '../web/dist');
-const webDistFromRoot = path.resolve(process.cwd(), 'apps/web/dist');
-const staticDir = [webDist, webDistFromRoot].find((d) => fs.existsSync(path.join(d, 'index.html')));
 if (staticDir) {
   app.use(express.static(staticDir, { index: false, maxAge: isProd ? '1h' : 0 }));
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(staticDir, 'index.html')));
