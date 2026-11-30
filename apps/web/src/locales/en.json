@@ -275,7 +275,12 @@
     "live": "LIVE",
     "pausedShort": "PAUSED",
     "started": "started {{time}}",
-    "played": "Played {{time}} · started {{start}}"
+    "played": "Played {{time}} · started {{start}}",
+    "theTally": "The Tally",
+    "finalTally": "Final Tally",
+    "afterRounds_zero": "no rounds yet",
+    "afterRounds_one": "after {{count}} round",
+    "afterRounds_other": "after {{count}} rounds"
   },
   "settle": {
     "title": "Settle up (points)",

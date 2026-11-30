@@ -302,9 +302,10 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
                   </div>
                 )}
                 <button className="btn outline" type="button" onClick={() => setEntering(true)}>
-                  <span className="plus-circle" aria-hidden="true">
-                    +
-                  </span>
+                  <svg className="plus-circle" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="M12 7v10M7 12h10" />
+                  </svg>
                   {t('board.addScores', { n: roundNo })}
                 </button>
               </div>
@@ -332,6 +333,13 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
       )}
 
       <section className="stack">
+        <h3 className="section-title tally-title">
+          {finished ? t('board.finalTally') : t('board.theTally')}
+          <span className="muted">
+            {' · '}
+            {t('board.afterRounds', { count: state.rounds.length })}
+          </span>
+        </h3>
         {ordered.map((p) => {
           const total = state.totals[p.id];
           const isOut = state.out.includes(p.id);
