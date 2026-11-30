@@ -5,9 +5,12 @@ import { useTranslation } from 'react-i18next';
 export function Sheet({
   title,
   onCancel,
+  closeLabel,
   children,
 }: {
   title: string;
+  /** Label for the top-right button (default "Cancel"). */
+  closeLabel?: string;
   onCancel: () => void;
   children: ReactNode;
 }) {
@@ -18,7 +21,7 @@ export function Sheet({
         <div className="row">
           <h2 className="heading">{title}</h2>
           <button className="btn link" type="button" onClick={onCancel}>
-            {t('common.cancel')}
+            {closeLabel ?? t('common.cancel')}
           </button>
         </div>
         {children}

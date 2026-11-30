@@ -28,7 +28,8 @@
     "loading": "Loading…",
     "wait": "Please wait…",
     "back": "Back",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "done": "Done"
   },
   "signIn": {
     "title": "Sign in",

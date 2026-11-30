@@ -727,7 +727,11 @@ function PlayerHistorySheet({
   const { t } = useTranslation();
   const [asking, setAsking] = useState<string | null>(null);
   return (
-    <Sheet title={t('table.historyTitle', { name })} onCancel={onCancel}>
+    <Sheet
+      title={t('table.historyTitle', { name })}
+      onCancel={onCancel}
+      closeLabel={t('common.done')}
+    >
       <ul className="stack tight history-list">
         <li className="card history-row">
           <span className="grow">
@@ -755,6 +759,7 @@ function PlayerHistorySheet({
                     onClick={() => {
                       setAsking(null);
                       onRemove(e.id);
+                      onCancel(); // back to the table; the tally updates right away
                     }}
                   >
                     {t('table.remove')}
