@@ -11,6 +11,8 @@ import { gamesRouter } from './games/routes';
 import { attachLive } from './live';
 import { notificationsRouter } from './notifications';
 import { invitePreviewRouter } from './invitePreview';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { db } from './db/client';
 import { loadUser, requireJson } from './auth/session';
 
 const app = express();
@@ -25,6 +27,19 @@ const staticDir = [webDist, webDistFromRoot].find((d) => fs.existsSync(path.join
 
 // Public: invite link previews (chat apps fetch these without signing in).
 app.use(invitePreviewRouter(staticDir));
+/**
+ * Production starts listening at once (so the host's health check on "/" passes) and applies
+ * database migrations right after; API calls wait for them. Set MIGRATE_ON_START=1 to enable.
+ */
+let ready: Promise<void> = Promise.resolve();
+let readyError: unknown = null;
+app.use('/api', (_req, res, next) => {
+  if (readyError) return res.status(503).json({ error: 'starting_failed' });
+  ready.then(
+    () => next(),
+    () => res.status(503).json({ error: 'starting_failed' }),
+  );
+});
 app.use('/api', requireJson, loadUser);
 
 app.get('/api/health', async (_req, res) => {
@@ -54,6 +69,16 @@ if (staticDir) {
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(staticDir, 'index.html')));
 }
 
+if (process.env.MIGRATE_ON_START === '1') {
+  ready = migrate(db, { migrationsFolder: path.resolve(process.cwd(), 'drizzle') })
+    .then(() => console.log('[migrate] done'))
+    .catch((err) => {
+      readyError = err;
+      console.error('[migrate] failed', err);
+      throw err;
+    });
+  ready.catch(() => undefined);
+}
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`[server] listening on :${PORT}${staticDir ? ` (serving ${staticDir})` : ''}`);
 });

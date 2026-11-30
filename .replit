@@ -21,7 +21,7 @@ externalPort = 3001
 deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]
 # In production the server serves the built web app on the public port.
-run = ["sh", "-c", "npm run db:migrate && PORT=5000 NODE_ENV=production npm start"]
+run = ["sh", "-c", "PORT=5000 NODE_ENV=production MIGRATE_ON_START=1 npm start"]
 
 [workflows]
 runButton = "Project"
