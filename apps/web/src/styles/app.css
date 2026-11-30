@@ -886,8 +886,8 @@ a.group-card:hover {
 /* Dropped players / chosen penalty presets: outlined + soft tint, never solid gold */
 .chip.dropped {
   color: var(--down);
-  border: 1.5px solid var(--down);
-  background: color-mix(in srgb, var(--down) 12%, transparent);
+  border: 1px solid var(--down);
+  background: var(--surface);
 }
 .presets .chip.on {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -897,10 +897,29 @@ a.group-card:hover {
 
 /* Drop vs middle drop: told apart by style (not colour alone) — lighter look for the lighter penalty */
 .chip.dropped.kind-drop {
-  border: 1px dashed var(--down);
-  background: color-mix(in srgb, var(--down) 8%, transparent);
+  border-style: dashed;
 }
 .chip.dropped.kind-mid {
-  border: 1px solid var(--down);
-  background: color-mix(in srgb, var(--down) 22%, transparent);
+  border-style: solid;
+}
+
+/* Add scores: + in a gold circle, slightly larger text */
+.in-round .btn.outline {
+  font-size: 18px;
+  gap: 10px;
+  min-height: 52px;
+}
+.plus-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
 }
