@@ -1,0 +1,20 @@
+import type { GameType } from '../index';
+import { blackjack } from './blackjack';
+import { poker } from './poker';
+import { rummy13, rummy7 } from './rummyEngine';
+import { spades } from './spades';
+import type { BaseState, Engine } from './types';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const ENGINES: Record<GameType, Engine<any, BaseState & any>> = {
+  rummy13,
+  rummy7,
+  poker,
+  blackjack,
+  spades,
+};
+
+export * from './types';
+export * from './poker';
+export * from './blackjack';
+export * from './spades';

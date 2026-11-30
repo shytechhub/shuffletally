@@ -1,18 +1,13 @@
 import { Router, type Request } from 'express';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
-  PLAYER_LIMITS,
-  RUMMY_VARIANTS,
-  computeRummy,
-  sanitizeRules,
+  ENGINES,
+  GAME_TYPES,
   settleUp,
-  validateRound,
+  type AnyEvent,
   type GameDetail,
-  type GameEvent,
   type GameSummary,
-  type RummyGame,
-  type RummyRules,
-  type RummyVariant,
+  type GameType,
 } from '@shuffletally/shared';
 import { db } from '../db/client';
 import {
@@ -25,12 +20,13 @@ import {
   settlements,
 } from '../db/schema';
 import { requireUser } from '../auth/session';
+import { notifyGame } from '../live';
+import { onGameFinished, onGameStarted } from '../notifications';
 
 /** Games (sessions): start, score rounds, end, settle up. Any group member may score (doc 07). */
 export const gamesRouter = Router();
 gamesRouter.use(requireUser);
 
-const RUMMY: RummyGame[] = ['rummy13', 'rummy7'];
 const uuidOk = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 
 async function membership(groupId: string, userId: string) {
@@ -61,19 +57,16 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
   if (!uuidOk(groupId) || !(await membership(groupId, me.id))) {
     return res.status(404).json({ error: 'not_found' });
   }
-  const gameType = req.body?.gameType as RummyGame;
-  const variant = req.body?.variant as RummyVariant;
-  if (!RUMMY.includes(gameType)) return res.status(400).json({ error: 'game_not_available' });
-  if (!RUMMY_VARIANTS[gameType].includes(variant)) {
-    return res.status(400).json({ error: 'invalid_variant' });
-  }
-  const rules = sanitizeRules(req.body?.rules, gameType, variant);
-  if (!rules) return res.status(400).json({ error: 'invalid_rules' });
+  const gameType = req.body?.gameType as GameType;
+  if (!GAME_TYPES.includes(gameType)) return res.status(400).json({ error: 'game_not_available' });
+  const engine = ENGINES[gameType];
+  const variant = String(req.body?.variant ?? '');
+  if (!engine.variants.includes(variant)) return res.status(400).json({ error: 'invalid_variant' });
 
   const playerIds: string[] = Array.isArray(req.body?.playerIds)
     ? [...new Set<string>(req.body.playerIds.map((v: unknown) => String(v)))]
     : [];
-  const { min, max } = PLAYER_LIMITS[gameType];
+  const { min, max } = engine.players;
   if (playerIds.length < min || playerIds.length > max) {
     return res.status(400).json({ error: 'player_count', min, max });
   }
@@ -84,6 +77,8 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
   const valid = new Set(groupPlayers.map((p) => p.id));
   if (!playerIds.every((id) => valid.has(id)))
     return res.status(400).json({ error: 'invalid_players' });
+  const rules = engine.sanitize(req.body?.rules, variant, playerIds);
+  if (!rules) return res.status(400).json({ error: 'invalid_rules' });
 
   // Same kind already running? Ask "join it or start Table 2?" (doc 07).
   const running = await db
@@ -130,6 +125,7 @@ gamesRouter.post('/groups/:id/games', async (req, res) => {
     return s;
   });
   if (!created) return res.status(402).json({ error: 'no_free_games' });
+  await onGameStarted(groupId, created.id, me.id, gameType);
   res.status(201).json({ game: { id: created.id } });
 });
 
@@ -156,7 +152,7 @@ async function loadGame(req: Request) {
   return s;
 }
 
-async function gameEvents(sessionId: string): Promise<GameEvent[]> {
+async function gameEvents(sessionId: string): Promise<AnyEvent[]> {
   const rows = await db
     .select({
       id: events.id,
@@ -168,7 +164,7 @@ async function gameEvents(sessionId: string): Promise<GameEvent[]> {
     .from(events)
     .where(eq(events.sessionId, sessionId))
     .orderBy(asc(events.seq));
-  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }) as GameEvent);
+  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }) as AnyEvent);
 }
 
 async function seatOrder(sessionId: string) {
@@ -190,8 +186,10 @@ async function finalizeIfDone(sessionId: string) {
   const [s] = await db.select().from(sessions).where(eq(sessions.id, sessionId)).limit(1);
   if (!s || s.status === 'finished') return;
   const ids = (await seatOrder(sessionId)).map((p) => p.id);
-  const state = computeRummy(s.rulesSnapshot as RummyRules, ids, await gameEvents(sessionId));
+  const engine = ENGINES[s.gameType as GameType];
+  const state = engine.compute(s.rulesSnapshot, ids, await gameEvents(sessionId));
   if (!state.finished) return;
+  let finishedNow = false;
   await db.transaction(async (tx) => {
     const [done] = await tx
       .update(sessions)
@@ -199,7 +197,8 @@ async function finalizeIfDone(sessionId: string) {
       .where(and(eq(sessions.id, sessionId), inArray(sessions.status, ['live', 'paused'])))
       .returning({ id: sessions.id });
     if (!done) return; // someone else finished it a moment ago
-    const lines = settleUp(state.nets);
+    finishedNow = true;
+    const lines = settleUp(state.nets as Record<string, number>);
     if (lines.length) {
       await tx.insert(settlements).values(
         lines.map((l) => ({
@@ -212,6 +211,7 @@ async function finalizeIfDone(sessionId: string) {
       );
     }
   });
+  if (finishedNow) await onGameFinished(sessionId, state.nets as Record<string, number>);
 }
 
 /** Full game: rules, players, every event (the client replays them with the shared engine). */
@@ -226,12 +226,12 @@ gamesRouter.get('/games/:gameId', async (req, res) => {
     .where(eq(settlements.sessionId, s.id))
     .orderBy(desc(settlements.amount));
   const [summary] = await db.select(summaryCols).from(sessions).where(eq(sessions.id, s.id));
-  const detail: GameDetail = {
+  const detail: GameDetail<Record<string, unknown>, AnyEvent> = {
     game: {
       ...(summary as unknown as GameSummary),
       groupId: s.groupId,
       groupName: g.name,
-      rules: s.rulesSnapshot as RummyRules,
+      rules: s.rulesSnapshot as never,
     },
     players: seats.map(({ id, displayName, seat }) => ({ id, displayName, seat })),
     events: await gameEvents(s.id),
@@ -291,29 +291,32 @@ gamesRouter.post('/games/:gameId/events', async (req, res) => {
         .onConflictDoNothing()
         .returning({ id: events.id });
     });
+    notifyGame(s.id);
     return res.status(201).json({ eventId: row?.id ?? null });
   }
 
-  const rules = s.rulesSnapshot as RummyRules;
+  const engine = ENGINES[s.gameType as GameType];
+  const rules = s.rulesSnapshot;
   const ids = (await seatOrder(s.id)).map((p) => p.id);
   const past = await gameEvents(s.id);
-  const state = computeRummy(rules, ids, past);
-  const payload = req.body?.payload ?? {};
+  const state = engine.compute(rules, ids, past);
+  const payload = (req.body?.payload ?? {}) as Record<string, unknown>;
 
-  if (type === 'round') {
-    const err = validateRound(rules, ids, state, payload);
+  if (engine.scoreEvents.includes(type)) {
+    const err = engine.validate(rules, ids, state, type, payload);
     if (err) return res.status(400).json({ error: err });
   } else if (type === 'void') {
     const target = past.find((e) => e.id === payload.eventId);
-    if (!target || target.type !== 'round') return res.status(400).json({ error: 'invalid_void' });
+    if (!target || !engine.scoreEvents.includes(target.type)) {
+      return res.status(400).json({ error: 'invalid_void' });
+    }
     if (past.some((e) => e.type === 'void' && e.payload.eventId === target.id)) {
       return res.json({ eventId: null, duplicate: true });
     }
-  } else if (type === 'rejoin') {
-    if (state.rejoinScore === null || !state.out.includes(String(payload.playerId))) {
-      return res.status(400).json({ error: 'rejoin_not_allowed' });
-    }
-  } else if (type !== 'end') {
+  } else if (type === 'end') {
+    const err = engine.canEnd?.(rules, ids, state);
+    if (err) return res.status(400).json({ error: err });
+  } else {
     return res.status(400).json({ error: 'invalid_event' });
   }
 
@@ -330,6 +333,7 @@ gamesRouter.post('/games/:gameId/events', async (req, res) => {
     .onConflictDoNothing()
     .returning({ id: events.id });
   await finalizeIfDone(s.id);
+  notifyGame(s.id);
   res.status(201).json({ eventId: row?.id ?? null });
 });
 
@@ -345,5 +349,6 @@ gamesRouter.post('/games/:gameId/settlements/:lineId', async (req, res) => {
     .where(and(eq(settlements.id, lineId), eq(settlements.sessionId, s.id)))
     .returning({ id: settlements.id });
   if (!row) return res.status(404).json({ error: 'not_found' });
+  notifyGame(s.id);
   res.json({ ok: true });
 });

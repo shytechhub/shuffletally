@@ -121,10 +121,11 @@ export interface SettlementLine {
   settled: boolean;
 }
 
-export interface GameDetail {
-  game: GameSummary & { groupId: string; groupName: string; rules: import('./rummy').RummyRules };
+export interface GameDetail<R = import('./rummy').RummyRules, E = import('./rummy').GameEvent> {
+  game: GameSummary & { groupId: string; groupName: string; rules: R };
   players: GamePlayer[];
-  events: import('./rummy').GameEvent[];
+  events: E[];
   settlements: SettlementLine[];
   myPlayerId: string | null;
 }
+export * from './games/index';

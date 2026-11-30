@@ -17,7 +17,10 @@ declare module 'express-serve-static-core' {
 }
 
 function readCookie(req: Request, name: string): string | undefined {
-  const header = req.headers.cookie;
+  return cookieFromHeader(req.headers.cookie, name);
+}
+
+export function cookieFromHeader(header: string | undefined, name: string): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(';')) {
     const [k, ...v] = part.trim().split('=');
@@ -60,6 +63,18 @@ export async function destroySession(req: Request, res: Response) {
   const token = readCookie(req, COOKIE);
   if (token) await db.delete(authSessions).where(eq(authSessions.tokenHash, sha256(token)));
   res.setHeader('Set-Cookie', `${COOKIE}=; ${cookieAttrs(req, 0)}`);
+}
+
+/** The signed-in user for a session token (or null). */
+export async function userFromToken(token: string | undefined) {
+  if (!token) return null;
+  const rows = await db
+    .select({ user: users })
+    .from(authSessions)
+    .innerJoin(users, eq(users.id, authSessions.userId))
+    .where(and(eq(authSessions.tokenHash, sha256(token)), gt(authSessions.expiresAt, new Date())))
+    .limit(1);
+  return rows[0]?.user ?? null;
 }
 
 /** Attaches req.user when a valid session cookie is present. Never blocks. */

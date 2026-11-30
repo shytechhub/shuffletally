@@ -12,6 +12,7 @@ import { config } from '../config';
 import { requireUser } from '../auth/session';
 import { hashPhone, normalizePhone } from '../auth/phone';
 import { normalizeInviteCode } from './invite';
+import { onMemberJoined } from '../notifications';
 
 /**
  * Joining a group, claiming names (doc 02) and the admin tools around them.
@@ -127,6 +128,7 @@ membersRouter.post('/invite/:code/join', async (req, res) => {
       return row;
     });
     if (!claimed) return res.status(409).json({ error: 'already_claimed' });
+    await onMemberJoined(g.id, me.id, claimed.displayName, auto ? 'phone_auto' : 'manual');
     return res.json({ groupId: g.id, playerId: claimed.id, auto: Boolean(auto) });
   }
 
@@ -161,6 +163,7 @@ membersRouter.post('/invite/:code/join', async (req, res) => {
   if (!created) {
     return res.status(409).json({ error: 'name_taken', suggestion: suggestName(name, taken) });
   }
+  await onMemberJoined(g.id, me.id, created.displayName, 'new');
   res.status(201).json({ groupId: g.id, playerId: created.id });
 });
 

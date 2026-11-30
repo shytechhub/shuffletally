@@ -8,6 +8,8 @@ import { authRouter } from './auth/routes';
 import { groupsRouter } from './groups/routes';
 import { membersRouter } from './groups/members';
 import { gamesRouter } from './games/routes';
+import { attachLive } from './live';
+import { notificationsRouter } from './notifications';
 import { loadUser, requireJson } from './auth/session';
 
 const app = express();
@@ -25,6 +27,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/groups', membersRouter, groupsRouter);
+app.use('/api/notifications', notificationsRouter);
 app.use('/api', gamesRouter);
 
 app.use('/api', (_req, res) => {
@@ -47,6 +50,7 @@ if (staticDir) {
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(staticDir, 'index.html')));
 }
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`[server] listening on :${PORT}${staticDir ? ` (serving ${staticDir})` : ''}`);
 });
+attachLive(server);
