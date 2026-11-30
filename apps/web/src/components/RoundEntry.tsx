@@ -117,7 +117,7 @@ export function RoundEntry({ rules, roundNumber, players, onSave, onCancel, draf
                     <button
                       key={pr.key}
                       type="button"
-                      className={`chip small${points[p.id] === String(pr.value) ? ' on' : ''}`}
+                      className={`chip small${points[p.id] === String(pr.value) ? (pr.key === 'drop' ? ' dropped kind-drop' : pr.key === 'middleDrop' ? ' dropped kind-mid' : ' on') : ''}`}
                       onClick={() => setPoints((s) => ({ ...s, [p.id]: String(pr.value) }))}
                     >
                       {t(`round.${pr.key}`)} {pr.value}
