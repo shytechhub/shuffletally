@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { GAME_SUITS, GAME_TYPES, type GameType } from '@shuffletally/shared';
 import type { Me } from '../lib/api';
@@ -11,19 +11,16 @@ type Section = { h: string; items: string[] };
 /** /rules and /rules/:game — short rules for every game, plus how ShuffleTally keeps score. */
 export function RuleBook({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const location = useLocation();
+  /** Where the user came from (kept while switching game tabs); home if opened directly. */
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
   const { game } = useParams() as { game?: GameType };
   const current: GameType = game && GAME_TYPES.includes(game) ? game : 'poker';
   const sections = t(`rulebook.games.${current}.sections`, { returnObjects: true }) as Section[];
 
   return (
     <main className="page">
-      <TopBar me={me} onSignOut={onSignOut} back={history.length > 1 ? undefined : '/'} />
-      {history.length > 1 && (
-        <button className="btn link back-btn" type="button" onClick={() => navigate(-1)}>
-          ← {t('common.back')}
-        </button>
-      )}
+      <TopBar me={me} onSignOut={onSignOut} back={from} />
       <h2 className="heading">{t('rulebook.title')}</h2>
       <p className="muted small">{t('rulebook.intro')}</p>
 
@@ -33,6 +30,7 @@ export function RuleBook({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             key={g}
             to={`/rules/${g}`}
             replace
+            state={{ from }}
             className={`chip${g === current ? ' on' : ''}`}
             aria-current={g === current ? 'page' : undefined}
           >

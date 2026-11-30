@@ -27,6 +27,7 @@ import { formatAmount, signed, toMajor, toMinor } from '../lib/money';
 import { clock, duration, playedMs, timeOfDay } from '../lib/time';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
+import { RulesLink } from '../components/RulesLink';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { AddButton, Sheet } from '../components/Sheet';
 
@@ -163,9 +164,9 @@ export function TableBoard(props: BoardProps) {
       <header className="stack tight">
         <div className="row">
           <h2 className="heading">{t(`games.${gameType}`)}</h2>
-          <Link className="rules-link" to={`/rules/${gameType}`}>
+          <RulesLink className="rules-link" game={gameType}>
             ⓘ {t('rulebook.open')}
-          </Link>
+          </RulesLink>
         </div>
         <p className="muted">
           {game.groupName} · {game.tableLabel} ·{' '}

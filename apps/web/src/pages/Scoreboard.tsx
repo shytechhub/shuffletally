@@ -21,6 +21,7 @@ import { formatAmount, signed } from '../lib/money';
 import { clock, duration, playedMs, timeOfDay } from '../lib/time';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
+import { RulesLink } from '../components/RulesLink';
 import { RoundEntry } from '../components/RoundEntry';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { loadDraft, saveDraft, type Draft, type DropKind } from '../lib/draft';
@@ -232,9 +233,9 @@ export function Scoreboard({ me, onSignOut }: { me: Me; onSignOut: () => void })
             {t(`games.${game.gameType}`)} · {t(`variant.${rules.variant}`)}
             {pool ? ` ${rules.poolLimit}` : ''}
           </h2>
-          <Link className="rules-link" to={`/rules/${game.gameType}`}>
+          <RulesLink className="rules-link" game={game.gameType}>
             ⓘ {t('rulebook.open')}
-          </Link>
+          </RulesLink>
         </div>
         <p className="muted">
           {game.groupName} · {game.tableLabel} ·{' '}

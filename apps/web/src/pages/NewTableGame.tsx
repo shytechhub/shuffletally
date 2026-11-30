@@ -19,6 +19,7 @@ import { GearButton, jumpTo } from '../components/GearButton';
 import { formatAmount, toMajor, toMinor } from '../lib/money';
 import { TopBar } from '../components/TopBar';
 import { Footer } from '../components/Footer';
+import { RulesLink } from '../components/RulesLink';
 import { NewGame } from './NewGame';
 
 type TableGame = 'poker' | 'blackjack' | 'spades';
@@ -112,9 +113,9 @@ function NewTableGame({ me, onSignOut, game }: { me: Me; onSignOut: () => void; 
         <div className="row">
           <h2 className="heading">{t(`games.${game}`)}</h2>
           <span className="title-actions">
-            <Link className="rules-link" to={`/rules/${game}`}>
+            <RulesLink className="rules-link" game={game}>
               ⓘ {t('rulebook.open')}
-            </Link>
+            </RulesLink>
             <GearButton
               label={t('newGame.colors')}
               onClick={() => {
