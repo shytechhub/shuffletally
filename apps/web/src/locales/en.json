@@ -662,7 +662,12 @@
           }
         ]
       }
-    }
+    },
+    "flipToRules": "Flip for the full rules",
+    "flipToPicture": "Flip back to the picture",
+    "side_picture": "Picture guide",
+    "side_rules": "Full rules",
+    "pictureAlt": "Picture guide for {{game}}. Flip the card for the same rules as text."
   },
   "footer_rulebook": "Rule book",
   "colors": {

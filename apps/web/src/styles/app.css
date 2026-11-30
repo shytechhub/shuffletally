@@ -1443,3 +1443,76 @@ a.group-card:hover {
 #game-colors {
   scroll-margin-top: 1rem;
 }
+
+/* ---------- Rule book flip card ---------- */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+.segmented button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented button.on {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.segmented button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.flip-face {
+  transform-origin: center;
+  perspective: 1200px;
+}
+.flip-face.out {
+  animation: flip-out 180ms ease-in forwards;
+}
+.flip-face.in {
+  animation: flip-in 200ms ease-out;
+}
+@keyframes flip-out {
+  to {
+    transform: perspective(1200px) rotateY(90deg);
+    opacity: 0.6;
+  }
+}
+@keyframes flip-in {
+  from {
+    transform: perspective(1200px) rotateY(-90deg);
+    opacity: 0.6;
+  }
+}
+.rule-picture {
+  margin: 0;
+}
+.rule-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 640px;
+  margin: 0 auto;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.flip-btn {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-face.out,
+  .flip-face.in {
+    animation: none;
+  }
+}
